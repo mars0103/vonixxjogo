@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Garagem Vonixx · Aprenda jogando, compre na hora</title>
+<meta name="description" content="Jogo educativo da Vonixx: aprenda a ordem certa de uso dos produtos de car care em fases, com simulador 3D de lavagem.">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="../assets/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&display=swap">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<script>(function(){var s=function(){document.documentElement.style.setProperty("--app-h",(window.visualViewport?window.visualViewport.height:innerHeight)+"px")};s();addEventListener("resize",s);if(window.visualViewport)visualViewport.addEventListener("resize",s);addEventListener("orientationchange",function(){setTimeout(s,250)})})();</script>
+<link rel="stylesheet" href="css/game.css?v=32">
+</head>
+<body>
+<canvas id="gl" aria-label="Carro em 3D na garagem. Arraste para girar."></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main id="app">
+
+  <!-- cadastro leve -->
+  <section id="s-signup" class="screen">
+    <div class="card hero">
+      <img class="logo" src="../assets/brand/logo-vonixx.svg" alt="Vonixx">
+      <h1>Garagem <b>Vonixx</b></h1>
+      <p class="lead">Lave carros em 3D, acerte a ordem dos produtos e suba de nível.</p>
+      <form id="signup" autocomplete="off">
+        <label>Seu nome<input name="name" maxlength="30" required placeholder="Como você se chama?"></label>
+        <label>Apelido na garagem<input name="nick" maxlength="16" required placeholder="Ex.: Detailer do Bairro"></label>
+        <fieldset><legend>Seu avatar</legend><div id="avatars"></div></fieldset>
+        <button class="btn big" type="submit"><span>Entrar na garagem</span></button>
+        <p class="legal">Seu nome e apelido ficam <b>só neste navegador</b>.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- garagem -->
+  <section id="s-garage" class="screen">
+    <header class="hud">
+      <div class="crumb"><small>Garagem /</small><b>Minhas lavagens</b></div>
+      <div class="wallet">
+        <button id="btnMedals" aria-label="Medalhas"><i class="ic medal"></i><b id="medalV">0</b></button>
+        <span class="xp"><b id="xpV">0</b> XP</span>
+        <button id="btnMe" aria-label="Seu perfil"><span id="meAv"></span></button>
+      </div>
+    </header>
+    <aside class="stats" id="gStats"></aside>
+    <div class="photo" id="gPhoto" hidden><canvas id="gBench"></canvas></div>
+    <div class="g-bottom" id="gBottom">
+      <div class="tabs"><b>Fases</b><button data-act="lab">Laboratório</button><span id="gCount"></span></div>
+      <div class="cards" id="cards"></div>
+      <div class="keys">
+        <button class="btn" id="gGo" data-act="start"><span>Lavar</span></button>
+        <button class="btn out" data-act="phaseInfo"><span>Diagnóstico</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- fase: licao -->
+  <section id="s-lesson" class="screen dim">
+    <header class="hud"><button class="back" data-act="garage">‹ Garagem</button><div class="dots" id="lessonDots"></div><span class="pill" id="lessonCar"></span></header>
+    <div class="stage"><div class="card lesson" id="lessonCard"></div></div>
+  </section>
+
+  <!-- fase: desafio -->
+  <section id="s-play" class="screen">
+    <header class="hud">
+      <button class="back" data-act="garage">‹ Sair</button>
+      <div class="ptitle"><small id="plCar"></small><b id="plTitle"></b></div>
+      <div class="hearts" id="hearts" aria-label="Vidas"></div>
+    </header>
+    <ol class="slots" id="slots"></ol>
+    <div class="photo" id="bench" hidden><canvas id="pBench"></canvas></div>
+    <div class="shelf-wrap">
+      <div class="mode" id="mode" role="group" aria-label="Modo de aplicação"></div>
+      <p class="play-hint" id="plHint"></p>
+      <div class="shelf" id="shelf"></div>
+    </div>
+  </section>
+
+  <!-- fase: quiz -->
+  <section id="s-quiz" class="screen dim">
+    <header class="hud"><button class="back" data-act="garage">‹ Sair</button><div class="dots" id="quizDots"></div><span class="pill" id="quizSrc"></span></header>
+    <div class="stage"><div class="card quiz" id="quizCard"></div></div>
+  </section>
+
+  <!-- resultado -->
+  <section id="s-result" class="screen">
+    <div class="photo" id="rPhoto" hidden><canvas id="rBench"></canvas></div>
+    <div class="result-stage"><div class="card result" id="resultCard"></div></div>
+  </section>
+
+  <!-- laboratorio -->
+  <section id="s-lab" class="screen">
+    <header class="hud">
+      <button class="back" data-act="garage">‹ Garagem</button>
+      <div class="ptitle"><small>Laboratório</small><b>Onde vai cada um?</b></div>
+      <span class="pill" id="labCount"></span>
+    </header>
+    <div class="chips" id="chips"></div>
+    <div class="photo" id="labPhoto" hidden><canvas id="lBench"></canvas></div>
+    <div class="shelf-wrap" id="labBottom">
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="shelf" id="labShelf"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer id="foot">Projeto educativo da Vonixx, desenvolvido por MARS Marketing Empresarial. Marcas e imagens pertencem aos seus titulares. Modelo 3D <a href="https://sketchfab.com/3d-models/2019-porsche-911-carrera-s-cabriolet-992-7d3b9ae0f8014d58a9e8547b5c29aef9" target="_blank" rel="noopener">“2019 Porsche 911 Carrera S Cabriolet (992)”</a> por <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener">Ddiaz Design</a>, otimizado para o jogo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
+
+<script src="../js/data.js"></script>
+<script src="../js/fx.js"></script>
+<script src="js/protect.js?v=31"></script>
+<script type="module" src="js/game.js?v=31"></script>
+</body>
+</html>

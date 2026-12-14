@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Painel · Garagem Vonixx</title>
+<style>
+@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-Regular.otf);font-weight:400}@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-Bold.otf);font-weight:700}
+:root{--navy:#002e5d;--blue:#0367bf;--led:#2864ff;--bg:#f2f6fc;--line:#d9e2f0;--mut:#5d6f8c;--ok:#12936a;--bad:#d9382b}
+*{box-sizing:border-box}body{margin:0;font:400 15px/1.45 GS,system-ui,sans-serif;background:var(--bg);color:#10213d}
+h1,h2,h3{margin:0}button{font:inherit;cursor:pointer}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:12px 20px;position:sticky;top:0;z-index:5}header b{font-size:1.1rem}header nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.tab{background:none;border:0;color:#bcd2f5;padding:8px 14px;border-radius:999px;font-weight:700}.tab.on{background:#fff;color:var(--navy)}
+.lnk{background:none;border:1px solid #5a7fb5;color:#fff;border-radius:999px;padding:6px 14px}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.btn{background:var(--led);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700}.btn.sec{background:#e6edf9;color:var(--navy)}.btn.del{background:#fdeceb;color:var(--bad)}.btn.sm{padding:6px 12px;font-size:.85rem}
+label{display:block;font-size:.82rem;color:var(--mut);font-weight:700;margin-bottom:10px}
+input[type=text],input[type=url],input[type=password],textarea,select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#10213d}
+textarea{min-height:70px;resize:vertical}input:focus,textarea:focus{outline:none;border-color:var(--led)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.plist{display:grid;gap:8px}.pi{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pi img,.pi .mono{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#eef3fb;flex:none}.mono{display:grid;place-items:center;font-weight:700;color:var(--navy)}
+.pi.off{opacity:.55}.pi small{color:var(--mut)}.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#e6edf9;color:var(--navy)}.tag.ok{background:#dcf5ec;color:var(--ok)}.tag.no{background:#fdeceb;color:var(--bad)}
+.login{max-width:380px;margin:12vh auto}.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}.kpi b{display:block;font-size:2rem;color:var(--blue)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{font-size:.78rem;color:var(--mut);text-transform:uppercase}td.n{text-align:right}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px}.bars i{flex:1;background:var(--led);border-radius:3px 3px 0 0;min-height:2px}
+.note{background:#fff8e1;border:1px solid #f1d98a;border-radius:12px;padding:10px 14px;font-size:.88rem;margin-bottom:14px}
+.qb{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fafcff}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10213d;color:#fff;padding:10px 20px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:20}#toast.on{opacity:1}#toast.bad{background:var(--bad)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.hint{font-size:.82rem;color:var(--mut)}
+</style></head><body>
+<div id="root"></div><div id="toast"></div>
+<script>
+const API='../api/index.php',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let csrf='',tab='stats',D={products:[],clicks:{},phases:[]},tT=0;
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tT);tT=setTimeout(()=>t.className='',2800)}
+async function api(r,body,raw){
+  const o={method:body?'POST':'GET',headers:{}};
+  if(body){o.headers['X-CSRF']=csrf;if(raw)o.body=body;else{o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}}
+  const res=await fetch(API+'?r='+r,o);let j={};try{j=await res.json()}catch(e){}
+  if(res.status===401&&r!=='login'){csrf='';loginView();throw new Error('Sessão expirada')}
+  if(!res.ok)throw new Error(j.error||'Erro '+res.status);return j;
+}
+function loginView(msg=''){
+  $('#root').innerHTML=`<div class="card login"><h2>Painel Garagem Vonixx</h2><p class="hint">Acesso restrito à equipe.</p><br>
+  <form id="lf"><label>Usuário<input type="text" name="user" autocomplete="username" required></label><label>Senha<input type="password" name="pass" autocomplete="current-password" required></label>
+  <p class="err" id="le">${esc(msg)}</p><button class="btn" style="width:100%">Entrar</button></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+    try{const j=await api('login',{user:f.get('user'),pass:f.get('pass')});csrf=j.csrf;await boot()}catch(er){$('#le').textContent=er.message}};
+}
+async function load(){const [p,f]=await Promise.all([api('products'),api('phases')]);D.products=p.products.map(x=>({...x,imgUrl:x.imgUrl?'../'+x.imgUrl:null}));D.clicks=p.clicks;D.phases=f.phases}
+async function boot(){await load();shell()}
+function shell(){
+  $('#root').innerHTML=`<header><b>Garagem Vonixx · Painel</b><nav>${[['stats','Cliques'],['products','Produtos'],['phases','Fases e quiz'],['help','Treinamento'],['account','Conta']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-t="${k}">${n}</button>`).join('')}</nav><button class="lnk" id="out">Sair</button></header><main id="main"></main>`;
+  $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
+  $('#out').onclick=async()=>{await api('logout',{}).catch(()=>{});csrf='';loginView()};
+  ({stats:viewStats,products:viewProducts,phases:viewPhases,help:viewHelp,account:viewAccount})[tab]();
+}
+/* ---- cliques ---- */
+async function viewStats(){
+  const s=await api('stats'),m=Math.max(1,...Object.values(s.days));
+  const days=[];for(let i=29;i>=0;i--){const d=new Date(Date.now()-i*864e5),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,s.days[k]||0])}
+  $('#main').innerHTML=`<div class="kpis"><div class="kpi"><b>${s.total}</b>cliques em "Compre agora"</div><div class="kpi"><b>${s.d7}</b>últimos 7 dias</div><div class="kpi"><b>${s.d30}</b>últimos 30 dias</div></div><br>
+  <div class="card"><h3>Cliques por dia (30 dias)</h3><div class="bars">${days.map(([k,n])=>`<i title="${k}: ${n}" style="height:${n/m*100}%"></i>`).join('')}</div></div>
+  <div class="card"><h3>Por produto</h3>${s.byProduct.length?`<table><tr><th>Produto</th><th class="n">Total</th><th class="n">7 dias</th><th class="n">30 dias</th></tr>${s.byProduct.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.total}</td><td class="n">${p.d7}</td><td class="n">${p.d30}</td></tr>`).join('')}</table>`:'<p class="hint">Nenhum clique registrado ainda.</p>'}</div>
+  <div class="card"><h3>Por fase</h3>${s.byPhase.length?`<table><tr><th>Fase</th><th class="n">Cliques</th></tr>${s.byPhase.map(p=>`<tr><td>Fase ${p.phase}</td><td class="n">${p.n}</td></tr>`).join('')}</table>`:'<p class="hint">Sem dados.</p>'}</div>`;
+}
+/* ---- produtos ---- */
+function viewProducts(){
+  $('#main').innerHTML=`<div class="row" style="margin-bottom:12px"><h2 class="grow">Produtos (${D.products.length})</h2><button class="btn" id="np">+ Novo produto</button></div><div class="plist">${D.products.map(p=>`<div class="pi${p.active?'':' off'}">${p.imgUrl?`<img src="${esc(p.imgUrl)}" alt="">`:`<span class="mono">${esc(p.name.slice(0,2).toUpperCase())}</span>`}<div class="grow"><b>${esc(p.name)}</b> <span class="tag ${p.active?'ok':'no'}">${p.active?'Ativo':'Desativado'}</span><br><small>${esc(p.kind)} · ${D.clicks[p.id]||0} cliques</small></div><button class="btn sec sm" data-e="${esc(p.id)}">Editar</button></div>`).join('')}</div>`;
+  $('#np').onclick=()=>productForm(null);$$('[data-e]').forEach(b=>b.onclick=()=>productForm(D.products.find(p=>p.id===b.dataset.e)));
+}
+function productForm(p){
+  const n=!p;p=p||{id:'',name:'',kind:'',img:null,imgUrl:null,slug:'',buy_url:'',dilution:'',about:'',how:[],active:1};
+  $('#main').innerHTML=`<p><button class="btn sec sm" id="bk">‹ Voltar</button></p><div class="card"><h2>${n?'Novo produto':'Editar '+esc(p.name)}</h2><br><form id="pf">
+  <div class="grid2"><label>Identificador (letras minúsculas, números e hífen)<input type="text" name="id" value="${esc(p.id)}" ${n?'':'readonly'} required pattern="[a-z0-9][a-z0-9\\-]{1,60}"></label><label>Nome<input type="text" name="name" value="${esc(p.name)}" required maxlength="120"></label></div>
+  <div class="grid2"><label>Tipo (ex.: Lava autos desincrustante)<input type="text" name="kind" value="${esc(p.kind)}" maxlength="160"></label><label>Diluição<input type="text" name="dilution" value="${esc(p.dilution)}" maxlength="200"></label></div>
+  <label>Link de compra (botão "Compre agora")<input type="url" name="buy_url" value="${esc(p.buy_url)}" placeholder="https://www.vonixx.com.br/produto/..."></label>
+  <label>Foto (PNG, JPG ou WebP até 2 MB)<div class="row"><img id="pv" src="${esc(p.imgUrl||'')}" alt="" style="width:80px;height:80px;object-fit:contain;background:#eef3fb;border-radius:10px;${p.imgUrl?'':'display:none'}"><input type="file" id="fi" accept="image/png,image/jpeg,image/webp"></div></label>
+  <label>Descrição<textarea name="about" maxlength="800">${esc(p.about)}</textarea></label>
+  <label>Modo de uso (um passo por linha)<textarea name="how" maxlength="1600">${esc((p.how||[]).join('\n'))}</textarea></label>
+  <label class="row" style="font-size:.95rem;color:#10213d"><input type="checkbox" name="active" ${p.active?'checked':''}> Produto ativo (aparece no jogo e no "Compre agora")</label>
+  <div class="row"><button class="btn">Salvar</button><button type="button" class="btn sec" id="cx">Cancelar</button></div></form></div>`;
+  let img=p.img;$('#bk').onclick=$('#cx').onclick=()=>viewProducts();
+  $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);
+    try{const j=await api('upload',fd,true);img=j.img;$('#pv').src='../'+j.img;$('#pv').style.display='';toast('Foto enviada. Clique em Salvar.')}catch(er){toast(er.message,1)}};
+  $('#pf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+    const b={id:f.get('id'),name:f.get('name'),kind:f.get('kind'),dilution:f.get('dilution'),buy_url:f.get('buy_url'),about:f.get('about'),how:String(f.get('how')).split('\n'),active:f.get('active')?1:0,img,slug:p.slug};
+    try{await api('product',b);toast('Produto salvo.');await load();viewProducts()}catch(er){toast(er.message,1)}};
+}
+/* ---- fases ---- */
+function viewPhases(){
+  $('#main').innerHTML=`<h2>Fases, lições e quiz</h2><p class="hint">Aqui você edita os <b>textos</b>. A ordem dos produtos, o 3D e as regras de pontuação ficam travados para o jogo não quebrar.</p><br><div class="plist">${D.phases.map(f=>`<div class="pi"><span class="mono" style="font-size:1.3rem">${f.id}</span><div class="grow"><b>${esc(f.title)}</b> <span class="tag">${f.mode==='3d'?'3D':'Bancada'}</span><br><small>${esc(f.car)} · ${f.lesson.length} cards · ${f.quiz.length} perguntas</small></div><button class="btn sec sm" data-f="${f.id}">Editar textos</button></div>`).join('')}</div>`;
+  $$('[data-f]').forEach(b=>b.onclick=()=>phaseForm(D.phases.find(f=>f.id==b.dataset.f)));
+}
+function phaseForm(f){
+  const L=f.lesson.map(c=>({...c})),Q=f.quiz.map(q=>({...q,o:[...q.o]}));
+  const draw=()=>{
+  $('#main').innerHTML=`<p><button class="btn sec sm" id="bk">‹ Voltar</button></p><div class="card"><h2>Fase ${f.id} · ${esc(f.car)}</h2>
+  <p class="hint">Sequência travada: ${f.steps.map(s=>esc((D.products.find(p=>p.id===s.p)||{name:s.p}).name)).join(' → ')}</p><br>
+  <label>Título<input type="text" id="ft" value="${esc(f.title)}" maxlength="120"></label><label>Problema (texto do início)<textarea id="fp" maxlength="400">${esc(f.problem)}</textarea></label><label>Observação ao final<textarea id="fn" maxlength="400">${esc(f.note)}</textarea></label>
+  <h3>Cards da lição</h3><br>${L.map((c,i)=>`<div class="qb"><label>Título<input type="text" data-l="${i}" data-k="t" value="${esc(c.t)}" maxlength="120"></label><label>Texto<textarea data-l="${i}" data-k="b" maxlength="600">${esc(c.b)}</textarea></label><button class="btn del sm" data-dl="${i}">Remover card</button></div>`).join('')}<button class="btn sec sm" id="al">+ Card</button><br><br>
+  <h3>Mini-quiz</h3><br>${Q.map((q,i)=>`<div class="qb"><label>Pergunta<input type="text" data-q="${i}" data-k="q" value="${esc(q.q)}" maxlength="240"></label>${q.o.map((o,k)=>`<div class="row" style="margin-bottom:6px"><input type="radio" name="a${i}" data-qa="${i}" value="${k}" ${q.a===k?'checked':''} title="Resposta certa"><input type="text" class="grow" data-qo="${i}" data-k="${k}" value="${esc(o)}" maxlength="160" style="margin:0"></div>`).join('')}<label>Fonte (opcional)<input type="text" data-q="${i}" data-k="src" value="${esc(q.src||'')}" maxlength="80"></label><p class="hint">A bolinha marca a resposta certa.</p><button class="btn del sm" data-dq="${i}">Remover pergunta</button></div>`).join('')}<button class="btn sec sm" id="aq">+ Pergunta</button><br><br>
+  <label class="row" style="font-size:.95rem;color:#10213d"><input type="checkbox" id="fa" ${f.active?'checked':''}> Fase ativa</label><div class="row"><button class="btn" id="sv">Salvar fase</button></div></div>`;
+  $('#bk').onclick=()=>viewPhases();
+  $$('[data-l]').forEach(i=>i.oninput=()=>L[i.dataset.l][i.dataset.k]=i.value);
+  $$('[data-q]').forEach(i=>i.oninput=()=>Q[i.dataset.q][i.dataset.k]=i.value);
+  $$('[data-qo]').forEach(i=>i.oninput=()=>Q[i.dataset.qo].o[i.dataset.k]=i.value);
+  $$('[data-qa]').forEach(i=>i.onchange=()=>Q[i.dataset.qa].a=+i.value);
+  $$('[data-dl]').forEach(b=>b.onclick=()=>{L.splice(b.dataset.dl,1);draw()});$$('[data-dq]').forEach(b=>b.onclick=()=>{Q.splice(b.dataset.dq,1);draw()});
+  $('#al').onclick=()=>{L.push({t:'',b:''});draw()};$('#aq').onclick=()=>{Q.push({q:'',o:['','','',''],a:0,src:''});draw()};
+  $('#sv').onclick=async()=>{try{await api('phase',{id:f.id,title:$('#ft').value,problem:$('#fp').value,note:$('#fn').value,active:$('#fa').checked?1:0,lesson:L,quiz:Q});toast('Fase salva.');await load();viewPhases()}catch(er){toast(er.message,1)}};
+  };draw();
+}
+/* ---- treinamento / conta ---- */
+function viewHelp(){$('#main').innerHTML=`<h2>Treinamento rápido</h2><br>
+<div class="card"><h3>Cadastrar ou editar produto</h3><p>Aba <b>Produtos</b> → "+ Novo produto" ou "Editar". Preencha nome, foto, descrição, modo de uso e o link de compra. O identificador é único e não muda depois de criado.</p></div>
+<div class="card"><h3>Ativar e desativar</h3><p>Desmarque "Produto ativo" e salve. Ele some do "Compre agora" e da prateleira como opção de erro. Produtos que fazem parte da ordem correta de uma fase continuam aparecendo para a fase não quebrar, mas sem o botão de compra.</p></div>
+<div class="card"><h3>Textos das lições e do quiz</h3><p>Aba <b>Fases e quiz</b>. Você muda títulos, textos, perguntas e alternativas. Marque a bolinha da resposta certa. A ordem dos produtos e o 3D não são editáveis.</p></div>
+<div class="card"><h3>Cliques de compra</h3><p>Aba <b>Cliques</b> mostra total, 7 e 30 dias, por produto e por fase. Não guardamos dados de jogadores no servidor.</p></div>
+<div class="card"><h3>Segurança</h3><p>Troque a senha inicial em <b>Conta</b> e apague o arquivo primeiro-acesso.txt da pasta data.</p></div>`}
+function viewAccount(){$('#main').innerHTML=`<div class="card" style="max-width:420px"><h2>Trocar senha</h2><br><form id="af"><label>Senha atual<input type="password" name="old" autocomplete="current-password" required></label><label>Nova senha (mínimo 10 caracteres)<input type="password" name="new" autocomplete="new-password" minlength="10" required></label><button class="btn">Trocar senha</button></form></div>`;
+  $('#af').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('password',{old:f.get('old'),new:f.get('new')});toast('Senha alterada.');e.target.reset()}catch(er){toast(er.message,1)}}}
+(async()=>{try{const j=await api('me');csrf=j.csrf;await boot()}catch(e){loginView()}})();
+</script></body></html>

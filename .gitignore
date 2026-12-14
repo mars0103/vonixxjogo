@@ -1,0 +1,17 @@
+# senhas, chave e banco do painel: nunca versionar
+app/data/*
+!app/data/.htaccess
+
+# envios feitos pelo painel
+app/uploads/*
+!app/uploads/.gitkeep
+!app/uploads/.htaccess
+
+# local
+.claude/
+.vercel/
+_old-frames/
+
+# modelos originais, nao usados pelo jogo
+models/2019_porsche_911_carrera_s_cabriolet_992.glb
+models/fusca-original.glb

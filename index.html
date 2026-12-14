@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garagem Vonixx · Conceito de detalhamento interativo</title>
+<meta name="description" content="Conceito de design: lave e proteja um Fusca em 3D com cada produto Vonixx, numa garagem de detalhamento interativa.">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.js">
+
+<link rel="icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-splash">
+<div id="app">
+  <canvas id="bg"></canvas>
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
+
+  <header id="top">
+    <img class="logo" src="assets/brand/logo-vonixx.svg" alt="Vonixx">
+    <span class="tag">GARAGEM</span>
+    <div class="top-r">
+      <button class="chip" id="btnSound" aria-pressed="false" title="Sons de spray e esponja (desligado por padrão)"><i class="ic ic-sound"></i><span>Som desligado</span></button>
+      <a class="chip ghost" href="https://www.vonixx.com.br/produtos/" target="_blank" rel="noopener">Site oficial <i class="arr"></i></a>
+    </div>
+  </header>
+
+  <div id="coach"><i></i><span id="coachTxt"></span></div>
+
+  <!-- escolha do carro -->
+  <section id="choose" class="screen">
+    <aside class="panel left">
+      <h2>Seu Fusca<br>chegou à baia</h2>
+      <p class="model3d">Carro em 3D de verdade: arraste para girar em 360° e use a roda do mouse para aproximar.</p>
+      <h3>Cor da pintura</h3>
+      <div class="sw" id="swatches"></div>
+      <p class="colname" id="colName"></p>
+    </aside>
+    <aside class="panel right">
+      <h3>Ele chegou sujo</h3>
+      <ul class="dirt">
+        <li><b>Película de estrada</b><span>poeira e fuligem</span></li>
+        <li><b>Barro e respingos</b><span>parte baixa e rodas</span></li>
+        <li><b>Piche</b><span>pontos escuros nas laterais</span></li>
+        <li><b>Partículas ferrosas</b><span>freio e oxidação</span></li>
+        <li><b>Manchas nos vidros</b><span>chuva seca</span></li>
+        <li><b>Pneus e plásticos</b><span>opacos e acinzentados</span></li>
+      </ul>
+      <button class="btn big" id="btnEnter"><span>Entrar na baia</span><i class="arr"></i></button>
+      <p class="hint">Arraste para girar 360° · role para aproximar</p>
+    </aside>
+    <div id="loader"><div class="bar"><i id="loadBar"></i></div><span id="loadTxt">Carregando o Fusca em 3D…</span></div>
+  </section>
+
+  <!-- lavagem -->
+  <section id="wash" class="screen">
+    <aside class="panel left steps">
+      <div class="ph"><h3>Roteiro de detalhamento</h3><span id="carTitle">Fusca</span></div>
+      <ol id="stepList"></ol>
+    </aside>
+    <aside class="panel right meters">
+      <h3>Nível de limpeza</h3>
+      <div class="big"><b id="mClean">0</b><small>%</small></div>
+      <div class="bars">
+        <div class="mb"><span>Pintura</span><i><u id="zPaint"></u></i><em id="zPaintV">0%</em></div>
+        <div class="mb"><span>Vidros</span><i><u id="zGlass"></u></i><em id="zGlassV">0%</em></div>
+        <div class="mb"><span>Pneus e plásticos</span><i><u id="zRub"></u></i><em id="zRubV">0%</em></div>
+      </div>
+      <h3>Brilho</h3>
+      <div class="gbar"><i><u id="gBar"></u></i><b id="mGloss">0</b><small>%</small></div>
+      <div class="used"><b id="mUsed">0</b><span>de 15 itens usados</span></div>
+      <button class="btn big" id="btnApply"><span>Aplicar produto</span><i class="arr"></i></button>
+      <button class="btn out" id="btnAll"><span>Aplicar no carro todo</span><i class="arr"></i></button>
+      <p class="tip">Clique no carro: o Vonixx faz o resto.</p>
+      <div class="acts">
+        <button class="chip" id="btnCompare">Antes / depois</button>
+        <button class="chip" id="btnHover" aria-pressed="false">Sem clicar</button>
+        <button class="chip ghost" id="btnReset">Sujar de novo</button>
+      </div>
+      <button class="btn" id="btnFinish"><span>Ver resultado</span><i class="arr"></i></button>
+    </aside>
+
+    <div id="views"><button class="nav" id="vPrev" aria-label="Ângulo anterior">‹</button><div id="vDots"></div><button class="nav" id="vNext" aria-label="Próximo ângulo">›</button></div>
+
+    <div id="dock">
+      <div class="dock-head"><b>Prateleira Vonixx</b><span>Pegue um frasco e clique no carro: o produto se espalha pelo carro todo. Com o frasco, arraste sobre o carro para pincelar; arraste fora dele para girar. Shift+clique dá a volta no carro. “i” abre a ficha.</span></div>
+      <div id="shelf"></div>
+      <div class="glassline"></div>
+    </div>
+  </section>
+
+  <!-- resultado -->
+  <section id="result" class="screen">
+    <aside class="panel left res">
+      <h3>Showroom Vonixx</h3>
+      <h2>Detalhamento<br>completo</h2>
+      <div class="rstats">
+        <div><b id="rClean">0</b><small>%</small><span>Limpeza</span></div>
+        <div><b id="rGloss">0</b><small>%</small><span>Brilho</span></div>
+        <div><b id="rUsed">0</b><span>Produtos usados</span></div>
+      </div>
+      <p class="note">Brilho e limpeza são uma simulação do conceito, calculada pelos produtos que você aplicou no carro.</p>
+      <div class="rbtns">
+        <button class="btn" id="btnPng"><span>Baixar antes/depois</span><i class="arr"></i></button>
+        <button class="btn out" id="btnShare"><span>Compartilhar</span><i class="arr"></i></button>
+        <button class="chip" id="btnBack">Voltar à garagem</button>
+        <button class="chip ghost" id="btnAgain">Nova lavagem</button>
+      </div>
+    </aside>
+    <aside class="panel right kit">
+      <h3>Kit usado nesta lavagem</h3>
+      <div id="kitList"></div>
+      <p class="note">Preços não são exibidos: o site oficial não informa valores. Cada item abre a página oficial.</p>
+    </aside>
+    <div class="cmp-tags"><span>Antes</span><span>Depois</span></div>
+  </section>
+
+  <div id="compare"><div class="handle"><i></i></div></div>
+  <img id="held" alt="" draggable="false">
+  <div id="toast"></div>
+
+  <!-- ficha -->
+  <div id="ficha" hidden>
+    <div class="fc">
+      <button class="x" id="fClose" aria-label="Fechar">×</button>
+      <div class="fl"><div class="stage3d" id="stage3d"><img id="fImg" alt=""><img id="fImg2" alt=""></div><div class="shadow"></div></div>
+      <div class="fr">
+        <div class="fs"><div class="chips" id="fTags"></div>
+        <h2 id="fName"></h2>
+        <p class="kind" id="fKind"></p>
+        <h4>Para que serve</h4><p id="fAbout"></p>
+        <div id="fHow"></div>
+        <div class="kv" id="fKv"></div>
+        <p class="sim" id="fSim"></p></div>
+        <div class="fb"><a class="btn dark" id="fLink" target="_blank" rel="noopener"><span>Ver no site oficial</span><i class="arr"></i></a><button class="btn out dark" id="fPick"><span>Pegar este frasco</span><i class="arr"></i></button></div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="foot">Conceito de design, sem vínculo oficial com a Vonixx nem com a Volkswagen. Marcas e imagens pertencem aos titulares. Modelo 3D <a href="https://sketchfab.com/3d-models/beetlefusca-version-1-cb6e82e73386448fb3b4e2dd25255a5e" target="_blank" rel="noopener">“Beetle/Fusca (Version 1)”</a> por <a href="https://sketchfab.com/soujagah" target="_blank" rel="noopener">soujagah</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
+
+  <div id="splash">
+    <div class="sp-lines"><i></i><i></i><i></i></div>
+    <div class="sp-in">
+      <div class="sp-logo"><img src="assets/brand/logo-vonixx.svg" alt="Vonixx"></div>
+      <div class="sp-tag"><span>GARAGEM</span></div>
+      <div class="sp-bar"><i></i></div>
+      <p>Os melhores produtos em car care</p>
+    </div>
+  </div>
+</div>
+<script>/* splash: exatos 3 s desde o inicio da pagina */
+window.__T0 = performance.now();
+setTimeout(function () { document.body.classList.remove('is-splash'); var sp = document.getElementById('splash'); sp.classList.add('out'); window.__splash = { ms: Math.round(performance.now() - window.__T0) }; window.__splashDone = true; if (window.__onSplash) window.__onSplash(); setTimeout(function () { sp.remove(); }, 600); }, 3000);
+</script>
+<script src="js/data.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/garage.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
