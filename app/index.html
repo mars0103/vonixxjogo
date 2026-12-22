@@ -11,8 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&display=swap">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<!-- celular: pede para virar e roda o jogo em 16:9 -->
+<script>if(window===top&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900)location.replace('m.html'+location.search)</script>
 <script>(function(){var s=function(){document.documentElement.style.setProperty("--app-h",(window.visualViewport?window.visualViewport.height:innerHeight)+"px")};s();addEventListener("resize",s);if(window.visualViewport)visualViewport.addEventListener("resize",s);addEventListener("orientationchange",function(){setTimeout(s,250)})})();</script>
-<link rel="stylesheet" href="css/game.css?v=32">
+<link rel="stylesheet" href="css/game.css?v=66">
 </head>
 <body>
 <canvas id="gl" aria-label="Carro em 3D na garagem. Arraste para girar."></canvas>
@@ -36,25 +38,35 @@
     </div>
   </section>
 
+  <!-- escolha do carro -->
+  <section id="s-car" class="screen">
+    <header class="hud"><button class="back" data-act="carBack">‹ Voltar</button><div class="crumb car-name"><small>Na sua garagem</small><b id="carName"></b></div></header>
+    <p class="play-hint car-hint">Arraste para girar 360°</p>
+  </section>
+
+  <section id="s-pick" class="screen">
+    <header class="hud"><div class="crumb"><small>Garagem /</small><b>Minha garagem</b></div><span class="pick-count" id="pickCount"></span></header>
+    <div class="pick-bottom" id="pickBottom">
+      <p class="play-hint" id="pickHint"></p>
+      <div class="picklist" id="pickList"></div>
+      <button class="btn big" id="pickGo" data-act="pick"><span>Jogar</span></button>
+    </div>
+  </section>
+
   <!-- garagem -->
   <section id="s-garage" class="screen">
     <header class="hud">
-      <div class="crumb"><small>Garagem /</small><b>Minhas lavagens</b></div>
+      <div class="crumb"><small>Garagem /</small><b>Minha garagem</b><small id="gCars"></small></div>
       <div class="wallet">
         <button id="btnMedals" aria-label="Medalhas"><i class="ic medal"></i><b id="medalV">0</b></button>
         <span class="xp"><b id="xpV">0</b> XP</span>
         <button id="btnMe" aria-label="Seu perfil"><span id="meAv"></span></button>
       </div>
     </header>
-    <aside class="stats" id="gStats"></aside>
     <div class="photo" id="gPhoto" hidden><canvas id="gBench"></canvas></div>
     <div class="g-bottom" id="gBottom">
-      <div class="tabs"><b>Fases</b><button data-act="lab">Laboratório</button><span id="gCount"></span></div>
+      <div class="tabs"><b>Fases</b><button data-act="lab">Laboratório</button><button data-act="cars">Coleção</button><span id="gCount"></span></div>
       <div class="cards" id="cards"></div>
-      <div class="keys">
-        <button class="btn" id="gGo" data-act="start"><span>Lavar</span></button>
-        <button class="btn out" data-act="phaseInfo"><span>Diagnóstico</span></button>
-      </div>
     </div>
   </section>
 
@@ -110,11 +122,11 @@
 
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<footer id="foot">Projeto educativo da Vonixx, desenvolvido por MARS Marketing Empresarial. Marcas e imagens pertencem aos seus titulares. Modelo 3D <a href="https://sketchfab.com/3d-models/2019-porsche-911-carrera-s-cabriolet-992-7d3b9ae0f8014d58a9e8547b5c29aef9" target="_blank" rel="noopener">“2019 Porsche 911 Carrera S Cabriolet (992)”</a> por <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener">Ddiaz Design</a>, otimizado para o jogo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
+<footer id="foot">Projeto educativo da Vonixx, desenvolvido por MARS Marketing Empresarial. Marcas e imagens pertencem aos seus titulares. Modelos 3D: <a href="https://sketchfab.com/3d-models/lamborghini-temerario-4b848fdaca2d44c29d961428e40d0ca2" target="_blank" rel="noopener">“Lamborghini Temerario”</a> (Anatolian Studios, CC BY 4.0), <a href="https://sketchfab.com/3d-models/2023-mclaren-artura-d393abd807f04d62b96b1bd82119b5d4" target="_blank" rel="noopener">“McLaren Artura”</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://sketchfab.com/3d-models/2021-ram-1500-trx-372fbf37230c46eca1997841bfaf0758" target="_blank" rel="noopener">“Ram 1500 TRX”</a> e <a href="https://sketchfab.com/3d-models/2023-ferrari-296-gts-9a596b9d09414adfad64fc1f5fd019f9" target="_blank" rel="noopener">“Ferrari 296 GTS”</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) por Ddiaz Design; <a href="https://sketchfab.com/3d-models/corvette-stingray-edabade6d6074197ba73a52809e398a4" target="_blank" rel="noopener">“Corvette Stingray”</a> por <a href="https://sketchfab.com/harrisondorn" target="_blank" rel="noopener">Harri3D</a>, otimizado para o jogo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
 
 <script src="../js/data.js"></script>
 <script src="../js/fx.js"></script>
-<script src="js/protect.js?v=31"></script>
-<script type="module" src="js/game.js?v=31"></script>
+<script src="js/protect.js?v=66"></script>
+<script type="module" src="js/game.js?v=66"></script>
 </body>
 </html>

@@ -15,3 +15,7 @@ _old-frames/
 # modelos originais, nao usados pelo jogo
 models/2019_porsche_911_carrera_s_cabriolet_992.glb
 models/fusca-original.glb
+2023_*.glb
+corvette_stingray.glb
+2021_*.glb
+lamborghini_*.glb

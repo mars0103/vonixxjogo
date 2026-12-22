@@ -158,6 +158,49 @@ window.VX = (function () {
       act: [{ t: 4, d: [0, 1.1, 0, 0], m: [3, 3, 1] }],
       coverZone: 'rub', step: 11
     }
+    ,
+    {
+      id: 'luva', slug: 'luva-de-microfibra', name: 'Luva de microfibra', kind: 'Acessório de lavagem', cat: 'Acessórios',
+      img: 'v-floc.webp', sizes: '',
+      about: 'Luva de microfibra Vonixx para a lavagem de contato, sempre pela parte superior do veículo.',
+      how: ['Mergulhar a luva na solução.', 'Lavar de cima para baixo.', 'Enxaguar até retirar todo o produto.'],
+      dil: '', tags: [],
+      tool: 'glove', toolLabel: 'Luva de microfibra', r: 0.075, fx: 'suds',
+      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }, { t: 1, d: [0, 0, 0, 1.6] }, { t: 2, d: [0, 0, 0, -0.5] }],
+      coverZone: 'body', step: 5
+    },
+    {
+      id: 'sinergy', slug: 'sinergywheel', name: 'SINERGY WHEEL', kind: 'Coating spray para rodas', cat: 'Rodas',
+      img: 'sinergy-wheel.webp', sizes: 'Consulte o site',
+      about: 'Coating spray que protege e dá brilho às rodas por até 6 meses. Aplicado com a roda limpa e seca, sem enxágue.',
+      how: ['Garantir a roda limpa e seca.', 'Pulverizar uma pequena quantidade.', 'Finalizar com microfibra limpa e macia.'],
+      dil: 'Pronto uso', tags: ['Até 6 meses'],
+      tool: 'spray', toolLabel: 'Pulverizador', r: 0.07, fx: 'spray',
+      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }, { t: 1, d: [-1.5, 0, 0, 0] }],
+      coverZone: 'rub', step: 11
+    },
+    {
+      id: 'hydroxwash', slug: 'hydrox-wash', name: 'HYDROX WASH', kind: 'Lava autos 2 em 1 com proteção SiO2', cat: 'Lavagem',
+      img: 'hydrox-wash.webp', sizes: '240 ml · 500 ml',
+      about: 'Lava autos que limpa e deposita uma camada protetora de SiO2 na mesma etapa. Proteção de até 4 meses.',
+      how: ['Pré-lavagem.', 'Diluir (canhão de espuma ou balde).', 'Lavar sem deixar secar.', 'Enxaguar bem e secar.'],
+      dil: 'Canhão: 50 a 150 ml por litro · Balde: 1:20 a 1:100', tags: ['2 em 1', 'Até 4 meses'],
+      acc: 'Aplicado aqui com o canhão Snow Foam Pro (acessório Vonixx)',
+      tool: 'foam', toolLabel: 'Canhão Snow Foam Pro', r: 0.115, fx: 'foam',
+      act: [{ t: 1, d: [0, 0, 1.5, 0] }, { t: 0, d: [0, -0.12, 0, 0] }, { t: 3, d: [0, 0, 0.1, 0] }],
+      coverZone: 'body', step: 1
+    },
+    {
+      id: 'hydroxfast', slug: 'hydrox-fast', name: 'HYDROX FAST', kind: 'Coating cerâmico hidrorreativo', cat: 'Proteção',
+      img: 'hydrox-fast.webp', sizes: '500 ml',
+      about: 'Coating cerâmico hidrorreativo, pronto uso, ativado pela água. Até 10 meses de proteção na pintura.',
+      how: ['Lavar o veículo.', 'Com o carro molhado e a pintura fria, pulverizar sem deixar secar.', 'Enxaguar com alta pressão para ativar.', 'Secar o veículo.'],
+      dil: 'Pronto uso', tags: ['Até 10 meses', 'Pronto uso'],
+      need: 'wet', needMsg: 'O HYDROX FAST é aplicado com o carro molhado e a pintura fria. Enxágue o carro antes.',
+      tool: 'spray', toolLabel: 'Pulverizador', r: 0.085, fx: 'spray',
+      act: [{ t: 3, d: [0, 0, 1.1, 0], m: [2, 1, 0] }],
+      coverZone: 'body', step: 9
+    }
   ];
   P.forEach(p => { p.url = SITE + p.slug + '/'; });
 

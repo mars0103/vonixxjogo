@@ -1,7 +1,8 @@
 /* Garagem Vonixx · jogo educativo. Conteudo vem da API (PHP/SQLite) ou, sem backend, de content.seed.json. Progresso e perfil ficam so no navegador. */
-import { Arena, CLEAN } from './arena.js';
+import { Arena, CLEAN, CARS, VEHICLES } from './arena.js';
 import { manualHud, photoManual } from './manual.js';
 import { Bench } from './detail.js';
+import { CABIN } from './cabin.js';
 
 const API = 'api/index.php';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,41 +17,54 @@ const Z = [0, 0, 0, 0];
 const DIRT = {
   1: [[1, .55, 0, .3], [1, .3, 0, 0], [0, 0, 0, .65], [0, 0, 0, 1], Z],
   2: [[1, 1, 1, 1], [1, 1, 0, 0], [0, 0, 0, 1], [0, 0, 0, 1], Z],
-  3: [[1, 0, 1, 1], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z],
+  3: [[1, 0, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z],
   4: [[1, 1, 0, 1], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], Z],
-  5: [[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 0], Z],
+  5: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 0], Z], /* fase dos vidros: so os vidros */
   6: [[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z],
-  7: [[1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], Z]
+  7: [[1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z]
 };
-const PAINT = { 1: '#8f1620', 3: '#d8d9dc', 4: '#1b3f7a', 6: '#0c0c0f', 7: '#c8871a' };
+DIRT[6].swirls = true; /* fase dos micro-riscos: defeito bem visivel a cada etapa */
+DIRT[7].dusty = true; /* fase 7: poeira na pintura e plastico desbotado */
+DIRT[3].ironWheels = true; /* fase 3: a contaminacao ferrosa fica nas rodas (Izer so la) */
+DIRT[4].onlyWheels = true; /* fase das rodas: o carro ja esta lavado */
+const BLUE = '#111e6c'; /* Royal da Vonixx em todos os carros */
+const PAINT = { 1: BLUE, 2: BLUE, 3: BLUE, 4: BLUE, 5: BLUE, 6: BLUE, 7: BLUE };
 const VIEW = { 4: 'side', 5: 'front' };
 /* diagnostico mostrado na garagem: pintura, rodas, vidros, interior, motor (0-100) */
-const DIAG = { 1: [45, 55, 30, 0, 0], 2: [95, 80, 60, 0, 0], 3: [85, 30, 10, 0, 0], 4: [25, 95, 0, 0, 0], 5: [15, 0, 90, 0, 0], 6: [80, 0, 0, 0, 0], 7: [40, 60, 0, 0, 0], 8: [0, 0, 0, 85, 0], 9: [0, 0, 0, 90, 0], 10: [0, 0, 0, 70, 0], 11: [0, 0, 0, 0, 95] };
+const DIAG = { 1: [45, 55, 30, 0, 0], 2: [95, 80, 60, 0, 0], 3: [85, 30, 10, 0, 0], 4: [0, 95, 0, 0, 0], 5: [0, 0, 90, 0, 0], 6: [80, 0, 0, 0, 0], 7: [40, 60, 0, 0, 0], 8: [0, 0, 0, 85, 0], 9: [0, 0, 0, 90, 0], 10: [0, 0, 0, 70, 0], 11: [0, 0, 0, 0, 95] };
 const TIERS = ['B', 'A', 'A+', 'S', 'S+'];
 const tierOf = id => TIERS[{ 1: 0, 2: 1, 3: 2, 4: 2, 5: 1, 6: 4, 7: 2, 8: 2, 9: 2, 10: 3, 11: 3 }[id] ?? 1];
 
 /* equipamentos (nao sao produtos a venda) */
 const TOOLS = {
+  't-luva': { id: 't-luva', name: 'Luva de microfibra', kind: 'Acessório', img: 'img/luva.webp', about: 'A Vonixx indica lavar com a luva de microfibra, sempre pela parte superior do veículo.', how: [] },
+  't-soprador': { id: 't-soprador', name: 'Soprador', kind: 'Equipamento', img: 'img/soprador.webp', about: 'Seca a água das frestas e da pintura sem encostar. Use, se tiver, no lugar da toalha.', how: [] },
+  't-escova-ppt': { id: 't-escova-ppt', name: 'Escova de PPT', kind: 'Acessório', img: 'img/escova-ppt.webp', about: 'Cerdas firmes de polipropileno para esfregar o tecido e soltar a mancha.', how: [] },
+  't-extratora': { id: 't-extratora', name: 'Extratora', kind: 'Equipamento', img: 'img/extratora.webp', about: 'Injeta e aspira a água, retirando o produto e a sujeira de dentro do tecido.', how: [] },
+  't-protecao': { id: 't-protecao', name: 'Proteger a parte elétrica', kind: 'Cuidado', img: 'img/protecao.webp', about: 'Cobrir bateria, alternador e caixa de fusíveis antes de molhar o cofre (se for possível).', how: [] },
+  't-lavadora': { id: 't-lavadora', name: 'Lavadora', kind: 'Enxágue', img: '../assets/prod/lavadora.webp', about: 'Lavadora de alta pressão para enxaguar, com cuidado nas partes elétricas.', how: [] },
   __jet: { id: '__jet', name: 'Lavadora', kind: 'Enxágue', img: '../assets/prod/lavadora.webp', about: 'Lavadora de alta pressão para enxaguar o carro.', how: [] },
   't-aspirador': { id: 't-aspirador', name: 'Aspirador', kind: 'Equipamento', img: 'img/aspirador.webp', about: 'Tira pó e farelos antes de qualquer produto.', how: [] },
   't-escova': { id: 't-escova', name: 'Escova macia', kind: 'Acessório', img: 'img/escova.webp', about: 'Solta a sujeira sem agredir a superfície.', how: [] },
   't-microfibra': { id: 't-microfibra', name: 'Microfibra', kind: 'Acessório', img: 'img/microfibra.webp', about: 'Remove o produto e a sujeira solta.', how: [] }
 };
 /* produtos sem equivalente no motor 3D usam um parecido */
-const SIMMAP = { rexer: 'shiny', 'sinergy-wheel': 'delet', focus: 'glazy', 'v-cut': 'vpolish', revelax: 'vpolish', 'v-paint': 'v80' };
+const SIMMAP = { 't-luva': 'luva', 't-soprador': 'towel', rexer: 'shiny', 'sinergy-wheel': 'sinergy', focus: 'glazy', 'v-cut': 'vpolish', revelax: 'vpolish', 'v-paint': 'v80' };
 const FOAMY = new Set(['foam', 'glove', 'brush']);
-const needsRinse = sm => { const p = window.VX && window.VX.byId[sm]; return !!(p && FOAMY.has(p.tool)); };
+/* tambem pedem enxague: o que reage ou ativa com a agua */
+const RINSE = new Set(['izer', 'strike', 'hydrox', 'hydroxfast']);
+const needsRinse = sm => { const p = window.VX && window.VX.byId[sm]; return !!(p && (FOAMY.has(p.tool) || RINSE.has(sm))); };
 const simOf = id => (P[id] && P[id].sim) || SIMMAP[id];
 
 /* laboratorio: em quais superficies a ficha de cada produto indica o uso */
 const SURF = [
-  { id: 'pintura', name: 'Pintura', car: 2, view: 'hero', ok: ['v-mol', 'v-floc', 'toalha-maxx', 'native-paste-wax', 'v-cut', 'strike', 'izer', 'v-lub', 'v-paint', 'v-polish', 'revelax', 'blend-cleaner-wax', 'hydrox-pro', 'impact'] },
+  { id: 'pintura', name: 'Pintura', car: 2, view: 'hero', ok: ['v-mol', 'v-floc', 'toalha-maxx', 'native-paste-wax', 'v-cut', 'strike', 'izer', 'v-lub', 'v-paint', 'v-polish', 'revelax', 'blend-cleaner-wax', 'hydrox-pro', 'hydrox-wash', 'hydrox-fast'] },
   { id: 'vidro', name: 'Vidros', car: 5, view: 'front', ok: ['focus', 'prizm', 'glazy'] },
   { id: 'rodas', name: 'Rodas e pneus', car: 4, view: 'side', ok: ['izer', 'delet', 'rexer', 'acidus-fast', 'sinergy-wheel'] },
-  { id: 'plastico', name: 'Painel e plásticos', photo: 'dash', ok: ['restaurax', 'impact'] },
-  { id: 'couro', name: 'Couro', photo: 'leather', ok: ['higicouro', 'hidracouro'] },
-  { id: 'tecido', name: 'Tecido', photo: 'fabric', ok: ['vertex'] },
-  { id: 'motor', name: 'Motor', photo: 'engine', ok: ['impact', 'revelax', 'v-energy', 'verom'] }
+  { id: 'plastico', name: 'Painel e plásticos', photo: 'dash', ok: ['restaurax', 'sintra', 'intense'] },
+  { id: 'couro', name: 'Couro', photo: 'leather', ok: ['higicouro', 'hidracouro', 'sintra'] },
+  { id: 'tecido', name: 'Tecido', photo: 'fabric', ok: ['vertex', 'sintra'] },
+  { id: 'motor', name: 'Motor', photo: 'engine', ok: ['impact', 'verom'] }
 ];
 
 const MEDALS = [
@@ -62,10 +76,22 @@ const MEDALS = [
   { id: 'master', name: 'Mestre da Garagem', how: 'Conclua todas as fases.', ok: (s, C) => C && doneCount(s) >= C.phases.length }
 ];
 
-let C = null, P = {}, S = load(), arena = null, run = null, modalOpen = false, sel = 0, lab = null;
+let C = null, P = {}, S = load(), arena = null, run = null, modalOpen = false, sel = 0, lab = null, choice = 'corvette';
 const thumbs = {};
 const benches = {};
 const bench = id => benches[id] || (benches[id] = new Bench(document.getElementById(id)));
+
+/* interior em 3D (dentro da Ram); o motor continua em foto. Limpezas pesadas usam a Ram */
+const inCab = model => !!arena && !!CABIN[model];
+const surface = (id, model) => inCab(model) ? arena.cabin : bench(id);
+const HEAVY = { 2: 'ram', 3: 'ram' };
+const carFor = p => HEAVY[p.id] || myCar();
+/* colecao: cada uma das primeiras fases vencidas poe um carro na garagem (fase -> carro) */
+const REWARD = { 1: 'corvette', 2: 'ram', 3: 'mclaren', 4: 'ferrari', 5: 'temerario', 11: 'biz' };
+const phaseOf = car => +Object.keys(REWARD).find(k => REWARD[k] === car);
+const owned = () => Object.values(REWARD).filter(car => S.progress[phaseOf(car)]?.done);
+/* carro em uso: o que o jogador marcou, se ja for dele; na fase 1 ainda e o Corvette */
+const myCar = () => owned().includes(S.car) && CARS[S.car] ? S.car : 'corvette';
 
 /* ---------- estado ---------- */
 function load() {
@@ -112,7 +138,7 @@ const hudBottom = () => { const e = $('#s-' + document.body.dataset.screen + ' .
 async function applyCar(simId, pid, phase, forceManual, where) {
   if (!forceManual && !S.manual) return arena.sweep(simId, pid, phase);
   manClose();
-  const name = prod(pid).name, hud = manualHud(name, { bottom: hudBottom() }), mine = man = { hud };
+  const name = prod(pid).name, hud = manualHud(name, { bottom: hudBottom(), nozzle: simId === 'jet' }), mine = man = { hud };
   const done = arena.manual(simId, pid, phase, name, hud, where); arena.frame();
   const how = await done;
   if (man !== mine) return new Promise(() => { });
@@ -123,6 +149,15 @@ async function applyCar(simId, pid, phase, forceManual, where) {
 async function applyPhoto(b, i, last, pid, forceManual) {
   if (!forceManual && !S.manual) return b.apply(i, last);
   manClose();
+  if (b.is3d) {
+    const hud = manualHud(prod(pid).name, { bottom: hudBottom(), car: false }), mine = man = { hud };
+    const r = b.manual(i, last, prod(pid).name, hud); mine.cancel = r.cancel;
+    const how = await r.done;
+    if (man !== mine) return new Promise(() => { });
+    manClose();
+    if (how === 'auto') return b.apply(i, last);
+    return;
+  }
   const hud = manualHud(prod(pid).name, { bottom: hudBottom(), car: false }), mine = man = { hud };
   if (!b.img) await b.set(b.key, i);
   b.cv.parentElement.style.paddingBottom = hud.el.offsetHeight + 8 + 'px';
@@ -153,10 +188,11 @@ const pic = (p, cls = '') => p.img ? `<img class="${cls}" src="${esc(p.img)}" al
 function region() {
   const H = arena.H, W = arena.W, id = document.body.dataset.screen, wide = W >= 900;
   const rect = s => { const e = $(s); return e && e.offsetParent !== null ? e.getBoundingClientRect() : null; };
+  if (id === 'pick') { const a = rect('#s-pick .hud'), b = rect('#pickBottom'); return { top: a ? a.bottom : H * .12, bot: b ? b.top - 16 : H * .75 }; }
+  if (id === 'car') return { top: H * .22, bot: H };
   if (id === 'garage') {
-    const top = rect('#s-garage .hud'), bot = rect('#gBottom'), st = rect('#gStats');
-    if (wide) return { top: (top ? top.bottom : 80) + 70, bot: bot ? bot.top + 20 : H * .7, dx: st ? -(W - st.left) / 2 : 0 };
-    const t = top ? top.bottom : H * .1, b = st ? st.top : H * .6; return { top: t + (b - t) * .3, bot: b };
+    const top = rect('#s-garage .hud'), bot = rect('#gBottom');
+    return { top: top ? top.bottom : H * .12, bot: bot ? bot.top - 30 : H * .7 };
   }
   const hud = document.getElementById('man'), over = hud ? hud.getBoundingClientRect().top : Infinity;
   if (id === 'play') { const a = rect('#slots'), b = rect('#s-play .shelf-wrap'); return { top: a ? a.bottom : H * .2, bot: Math.min(over, b ? b.top : H * .7) }; }
@@ -171,6 +207,8 @@ function splashEl(k1, k2, kind, sub) {
   let el = $('#splash'); if (!el) { el = document.createElement('div'); el.id = 'splash'; document.body.appendChild(el); }
   cancelAnimationFrame(splashRaf); clearTimeout(splashT);
   el.className = 'on ' + kind;
+  if (kind === 'boot') { el.innerHTML = `
+    <div class="sp-bar"><p><em>Carregando</em><span>0%</span></p><div><i></i></div></div>`; return el; }
   el.innerHTML = `<div class="sp-img"></div><div class="sp-shade"></div>
     <div class="sp-title"><small>${esc(k1)}</small><b class="dots-txt">${esc(k2)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>
     <div class="sp-bar"><p><em>Carregando</em><span>0%</span></p><div><i></i></div></div>`;
@@ -203,9 +241,67 @@ function buildSignup() {
     e.preventDefault(); const f = new FormData(e.target);
     const name = String(f.get('name')).trim(), nick = String(f.get('nick')).trim(); if (!name || !nick) return;
     if (document.activeElement) document.activeElement.blur();
-    S.player = { name, nick, avatar: av }; save(); goGarage(); toast('Bem-vindo à garagem, ' + nick + '!');
+    S.player = { name, nick, avatar: av }; save(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
   };
 }
+
+/* ---------- escolha do carro ---------- */
+const carName = p => isCar(p) ? p.car.replace('Corvette Stingray', CARS[carFor(p)].name) : p.car;
+function goPick(fresh) {
+  if (!arena) return goGarage();
+  closeModal(); run = null; lab = null;
+  const have = owned(), all = have.length === Object.keys(REWARD).length;
+  choice = fresh || myCar();
+  $('#pickCount').textContent = have.length + ' de ' + Object.keys(REWARD).length + ' veículos';
+  $('#pickHint').textContent = all ? 'Garagem completa! Toque em um carro para lavar com ele.' : 'Passe de fase para completar sua garagem.';
+  $('#pickList').innerHTML = Object.values(REWARD).map(id => {
+    const mine = have.includes(id);
+    return `<button data-car="${id}" class="${mine ? '' : 'lock'}"><img src="img/car-${id}.webp?v=4" alt="" draggable="false">${mine ? '' : '<i class="ic lockic"></i>'}<b>${esc(VEHICLES[id].short)}</b><small>${id === 'biz' ? 'A mais rara · ' : ''}${mine ? 'Na garagem' : 'Fase ' + phaseOf(id)}</small></button>`;
+  }).join('');
+  const i = currentIndex();
+  $('#pickGo span').textContent = S.progress[C.phases[i].id]?.done ? 'Ir para as fases' : 'Jogar fase ' + C.phases[i].id;
+  show('pick'); markChoice(fresh);
+}
+/* um carro da colecao de perto; ele passa a ser o das proximas lavagens */
+let carFrom = 'garage';
+async function openCar(id) {
+  if (!owned().includes(id)) return toast('Vença a fase ' + phaseOf(id) + ' para desbloquear o ' + VEHICLES[id].short + '.', 2400);
+  carFrom = document.body.dataset.screen; choice = id; if (CARS[id]) { S.car = id; save(); } selT++;
+  $('#carName').textContent = VEHICLES[id].name; show('car');
+  if (CARS[id]) await arena.use(id);
+  if (document.body.dataset.screen === 'car' && choice === id) arena.showcase(BLUE, id);
+}
+function markChoice(fresh) {
+  const have = owned();
+  $$('#pickList button').forEach(b => b.classList.toggle('on', have.length > 0 && b.dataset.car === choice));
+  arena.lineup(true, choice, have, fresh);
+}
+async function confirmPick() {
+  const b = $('#pickGo'); if (b.disabled) return; b.disabled = true;
+  $('#pickGo span').textContent = 'Preparando…';
+  await new Promise(r => setTimeout(r, 40));
+  try {
+    if (CARS[choice] && owned().includes(choice) && S.car !== choice) { S.car = choice; save(); }
+    await makeThumbs(); goGarage();
+  } finally { b.disabled = false; }
+}
+/* miniaturas das fases pesadas sao feitas com a Ram, antes de voltar para o carro do jogador */
+async function makeThumbs() {
+  if (thumbs.car !== myCar()) { for (const k in thumbs) delete thumbs[k]; thumbs.car = myCar(); }
+  if (!thumbs[2]) {
+    await arena.use('ram');
+    for (const id in HEAVY) { thumbs[id] = arena.thumb(DIRT[id], PAINT[id]); thumbs[id + 'c'] = arena.thumb(CLEAN, PAINT[id]); }
+  }
+  await arena.use(myCar());
+}
+/* toque em cima de um carro escolhe (arrastar so gira a camera) */
+let tap = null;
+$('#gl').addEventListener('pointerdown', e => { tap = { x: e.clientX, y: e.clientY }; });
+$('#gl').addEventListener('pointerup', e => {
+  const sc = document.body.dataset.screen;
+  if (!tap || (sc !== 'pick' && sc !== 'garage') || modalOpen || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) return;
+  const id = arena.carAt(e.clientX, e.clientY); if (id) openCar(id);
+});
 
 /* ---------- garagem ---------- */
 const unlocked = i => i === 0 || !!S.progress[C.phases[i - 1].id]?.done;
@@ -213,7 +309,7 @@ const currentIndex = () => { const i = C.phases.findIndex((p, k) => unlocked(k) 
 const isCar = p => p.mode === '3d';
 function cardImg(p) {
   if (!isCar(p)) return 'img/' + p.model + '.webp';
-  if (!arena) return 'img/splash-h.webp?v=24';
+  if (!arena) return 'img/splash-h.webp?v=25';
   const done = !!S.progress[p.id]?.done, key = p.id + (done ? 'c' : '');
   return thumbs[key] || (thumbs[key] = arena.thumb(done ? CLEAN : DIRT[p.id], PAINT[p.id]));
 }
@@ -226,28 +322,26 @@ function renderCards() {
   }).join('');
   $('#gCount').textContent = (sel + 1) + ' de ' + C.phases.length;
 }
-function select(i, fly = false) {
-  sel = i; const p = C.phases[i], pr = S.progress[p.id] || {}, lock = !unlocked(i), done = !!pr.done;
+let selT = 0;
+async function select(i, fly = false) {
+  const tok = ++selT; sel = i; const p = C.phases[i], done = !!S.progress[p.id]?.done;
   $$('#cards .pc').forEach((c, k) => c.classList.toggle('on', k === i));
   const card = $(`#cards [data-card="${i}"]`), box = $('#cards');
   if (card) box.scrollTo({ left: card.offsetLeft - box.clientWidth / 2 + card.clientWidth / 2, behavior: fly ? 'smooth' : 'auto' });
   $('#gCount').textContent = (i + 1) + ' de ' + C.phases.length;
-  const d = DIAG[p.id] || [50, 0, 0, 0, 0], names = ['Pintura', 'Rodas', 'Vidros', 'Interior', 'Motor'], t = tierOf(p.id);
-  $('#gStats').innerHTML = `<div class="st-top"><b>${esc(p.title)}</b><small>${esc(p.car)}</small></div>
-    <div class="st-tier"><span>Nível da fase</span><div>${TIERS.map(x => `<i class="${x === t ? 'on' : ''}">${x}</i>`).join('')}</div></div>
-    <div class="st-bars"><span>Sujeira</span>${names.map((n, k) => d[k] ? `<div><em>${n}</em><s><i style="width:${done ? 0 : d[k]}%"></i></s><b>${done ? 0 : d[k]}%</b></div>` : '').join('')}</div>`;
-  $('#gGo').disabled = lock; $('#gGo span').textContent = lock ? 'Bloqueado' : done ? 'Lavar de novo' : 'Lavar';
-  const word = done ? 'LIMPO' : '', color = done ? GREEN : '#f4f5f7';
-  const photo = $('#gPhoto'); photo.hidden = isCar(p) && !!arena;
+  $('#gPhoto').hidden = !!arena;
   if (!arena) { bench('gBench').set(isCar(p) ? 'splash-h' : p.model, 0, done); return; }
-  if (isCar(p)) arena.show({ dirt: done ? CLEAN : DIRT[p.id], paint: PAINT[p.id], view: VIEW[p.id] || 'hero', word, color, spin: false, fly });
-  else { bench('gBench').set(p.model, 0, done); arena.empty(word, color); }
-  requestAnimationFrame(() => arena.frame());
+  arena.cabin.tok++;
+  if (tok !== selT || document.body.dataset.screen !== 'garage') return;
+  arena.lineup(true, myCar(), owned()); arena.frame();
 }
 function goGarage(i) {
   closeModal(); run = null; lab = null;
+  if (arena && thumbs.car !== myCar()) { makeThumbs().then(() => goGarage(i)); return; }
   $('#meAv').innerHTML = avatar(); $('#xpV').textContent = S.xp; $('#medalV').textContent = Object.keys(S.medals).length;
-  sel = i ?? currentIndex(); show('garage'); renderCards(); select(sel);
+  sel = i ?? currentIndex(); show('garage');
+  const have = owned(); $('#gCars').textContent = have.length ? have.length + ' de ' + Object.keys(REWARD).length + ' veículos na garagem' : 'Passe de fase para completar sua garagem';
+  renderCards(); select(sel);
 }
 
 /* ---------- encaixe: nada rola, o conteudo se ajusta a viewport ---------- */
@@ -265,23 +359,32 @@ new MutationObserver(fitSoon).observe(document.body, { childList: true, subtree:
 addEventListener('resize', fitSoon);
 
 function phaseSheet(i) {
-  const p = C.phases[i], pr = S.progress[p.id] || {};
-  modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button>
-    <p class="eyebrow">Fase ${p.id} · ${esc(p.car)}</p><h2>${esc(p.title)}</h2>
-    <p class="body">${esc(p.problem)}</p>
-    <p class="muted">${p.steps.length} passos · ${p.quiz.length} perguntas · sem limite de tempo</p>
-    ${pr.done ? `<div class="row"><span class="stars big">${stars(pr.stars)}</span><span class="muted">Melhor resultado</span></div>` : ''}
-    ${unlocked(i) ? `<button class="btn big" data-act="start" data-i="${i}" data-focus><span>${pr.done ? 'Lavar de novo' : 'Começar'}</span></button>` : `<p class="prob">Conclua a fase ${C.phases[i - 1].id} para liberar esta.</p>`}`);
+  const p = C.phases[i], pr = S.progress[p.id] || {}, done = !!pr.done, t = tierOf(p.id);
+  const d = DIAG[p.id] || [50, 0, 0, 0, 0], names = ['Pintura', 'Rodas', 'Vidros', 'Interior', 'Motor'], img = cardImg(p);
+  if (arena) select(i);
+  modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="phase-pop">
+    <div class="pp-side"><img src="${img}" alt="">
+      <div class="st-tier"><span>Nível</span><div>${TIERS.map(x => `<i class="${x === t ? 'on' : ''}">${x}</i>`).join('')}</div></div>
+      <div class="st-bars">${names.map((n, k) => d[k] ? `<div><em>${n}</em><s><i style="width:${done ? 0 : d[k]}%"></i></s><b>${done ? 0 : d[k]}%</b></div>` : '').join('')}</div></div>
+    <div><p class="eyebrow">Fase ${p.id} · ${esc(carName(p))}</p><h2>${esc(p.title)}</h2>
+      <p class="body">${esc(p.problem)}</p>
+      <p class="muted">${p.steps.length} passos · ${p.quiz.length} perguntas · sem limite de tempo</p>
+      ${done ? `<div class="row"><span class="stars big">${stars(pr.stars)}</span><span class="muted">Melhor resultado</span></div>` : ''}
+      ${unlocked(i) ? `<button class="btn big" data-act="start" data-i="${i}" data-focus><span>${done ? 'Lavar de novo' : 'Lavar'}</span></button>` : `<p class="prob">Conclua a fase ${C.phases[i - 1].id} para liberar esta.</p>`}</div></div>`, 'wide');
 }
 
 /* ---------- fase: licao ---------- */
 async function startPhase(i) {
   if (!C.phases[i] || !unlocked(i)) return;
   closeModal(); bumpStreak();
-  const ph = C.phases[i]; splash('Fase ' + ph.id, ph.title, 'phase', 1300, ph.car);
+  const ph = C.phases[i]; splash('Fase ' + ph.id, ph.title, 'phase', 1300, carName(ph));
   run = { i, phase: ph, step: 0, errors: 0, hearts: 5, xp: 0, quizOk: 0, qi: 0, ci: 0, busy: false, ended: false };
-  if (arena) { if (isCar(ph)) arena.show({ dirt: DIRT[ph.id], paint: PAINT[ph.id], view: VIEW[ph.id] || 'hero' }); else arena.empty(); }
-  renderLesson();
+  selT++; renderLesson();
+  if (!arena) return;
+  if (inCab(ph.model)) { await arena.cabin.set(ph.model, 0); return; }
+  arena.cabin.tok++;
+  if (isCar(ph)) { await arena.use(carFor(ph)); if (run && run.phase === ph) arena.show({ dirt: DIRT[ph.id], paint: PAINT[ph.id], view: VIEW[ph.id] || 'hero' }); }
+  else arena.empty();
 }
 /* produtos citados no texto da licao */
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -307,14 +410,17 @@ function renderLesson(dir = 1) {
 /* ---------- fase: desafio ---------- */
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 async function startChallenge() {
-  const p = run.phase; run.step = 0; run.errors = 0; run.hearts = 5; run.xp = 0; run.busy = false; run.ended = false; run.rinse = false;
+  const p = run.phase; if (p._o) p.steps = p._o.slice(); else p._o = p.steps.slice(); /* ordem original (passos livres podem trocar de lugar) */
+  run.step = 0; run.errors = 0; run.hearts = 5; run.xp = 0; run.busy = false; run.ended = false; run.rinse = false;
   run.mode = isCar(p) && arena ? '3d' : 'bench';
   const stepIds = p.steps.map(s => s.p), decoys = p.wrong.map(w => w.p).filter(id => TOOLS[id] || (P[id] && P[id].active !== 0)).filter(id => !stepIds.includes(id));
-  run.shelf = shuffle([...new Set([...stepIds, ...decoys])]);
-  $('#plCar').textContent = 'Fase ' + p.id + ' · ' + p.car; $('#plTitle').textContent = p.title;
-  $('#bench').hidden = run.mode === '3d';
+  const alts = p.steps.flatMap(s => s.alt || []);
+  run.shelf = shuffle([...new Set([...stepIds, ...alts, ...decoys])]);
+  $('#plCar').textContent = 'Fase ' + p.id + ' · ' + carName(p); $('#plTitle').textContent = p.title;
+  $('#bench').hidden = run.mode === '3d' || inCab(p.model);
   show('play'); renderPlay(); $('#shelf').scrollLeft = 0;
-  if (run.mode === '3d') arena.show({ dirt: DIRT[p.id], paint: PAINT[p.id], view: VIEW[p.id] || 'hero', word: '' });
+  if (run.mode === '3d') { await arena.use(carFor(p)); arena.show({ dirt: DIRT[p.id], paint: PAINT[p.id], view: VIEW[p.id] || 'hero', word: '' }); }
+  else if (inCab(p.model)) await arena.cabin.set(p.model, 0);
   else { if (arena) arena.empty(''); await bench('pBench').set(isCar(p) ? 'splash-h' : p.model, 0); }
 }
 const heartsHtml = () => S.hearts ? Array.from({ length: 5 }, (_, i) => `<i class="heart${i < run.hearts ? ' on' : ''}"></i>`).join('') : '<span class="pill">Sem vidas</span>';
@@ -326,7 +432,7 @@ function renderPlay() {
   $('#s-play .shelf-wrap').classList.toggle('busy', run.busy);
   $('#plHint').innerHTML = run.busy ? `<b>${esc(run.doing || 'Aplicando')}</b> aguarde…` : run.rinse ? '<b>Enxágue!</b> Toque na Lavadora para tirar o produto.' : run.ended ? '<b>Lavagem concluída.</b> Agora o mini-quiz.' : next ? `<b>Passo ${run.step + 1}/${p.steps.length}</b> Qual vem agora?` : '';
   const item = (id, extra = '') => {
-    const pr = prod(id), k = p.steps.findIndex(s => s.p === id), used = k >= 0 && k < run.step;
+    const pr = prod(id), k = p.steps.findIndex(s => s.p === id), used = (k >= 0 && k < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id));
     return `<div class="item${used ? ' used' : ''}${extra}" role="button" tabindex="0" data-id="${esc(id)}" aria-label="${esc(pr.name)}"><span class="ip">${pic(pr)}</span><b>${esc(pr.name)}</b><small>${esc(pr.kind)}</small>${id === '__jet' ? '' : `<button class="info" data-info="${esc(id)}" aria-label="Ver ficha de ${esc(pr.name)}">i</button>`}</div>`;
   };
   $('#shelf').innerHTML = (run.mode === '3d' ? item('__jet', ' tool' + (run.rinse ? ' need' : '')) : '') + run.shelf.map(id => item(id)).join('');
@@ -336,8 +442,11 @@ function choose(id) {
   if (id === '__jet') return rinse();
   if (run.rinse) { toast('Antes de seguir, enxágue com a Lavadora.', 2600); const j = $('#shelf .item.tool'); if (j) { j.classList.remove('shake'); void j.offsetWidth; j.classList.add('shake'); $('#shelf').scrollTo({ left: 0, behavior: 'smooth' }); } return; }
   const p = run.phase, st = p.steps[run.step], idx = p.steps.findIndex(s => s.p === id), pr = prod(id);
-  if (idx >= 0 && idx < run.step) { toast('Você já usou ' + pr.name + ' nesta fase.', 2000); return; }
-  if (id === st.p) return correct(st, pr);
+  if ((idx >= 0 && idx < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id))) { toast('Você já usou ' + pr.name + ' nesta fase.', 2000); return; }
+  if (id === st.p || (st.alt || []).includes(id)) return correct(st, pr);
+  /* passo livre (ex.: Strike ou Izer, Delet no pneu seco): pode vir antes, desde que so passe por cima de outros livres */
+  const ix = p.steps.findIndex((s, i) => i > run.step && (s.p === id || (s.alt || []).includes(id)));
+  if (ix > run.step && p.steps.slice(run.step, ix).every(s => s.free)) { const [mv] = p.steps.splice(ix, 1); p.steps.splice(run.step, 0, mv); renderPlay(); return correct(mv, pr); }
   run.errors++;
   const w = p.wrong.find(x => x.p === id);
   const why = idx > run.step ? (p.early && p.early[id]) || pr.name + ' faz parte desta fase, mas vem mais adiante. Pense no que precisa vir antes.' : w ? w.why : 'Esse não é indicado para este problema.';
@@ -349,18 +458,22 @@ function choose(id) {
 }
 function finishWash() {
   run.ended = true; renderPlay();
-  if (arena) { if (run.mode === '3d') { arena.clean(); arena.word('LIMPO!', GREEN); arena.celebrate(); } else arena.word('LIMPO!', GREEN); }
+  if (arena) { if (run.mode === '3d') { arena.clean(); arena.word('LIMPO!', GREEN); arena.celebrate(); } else if (!inCab(run.phase.model)) arena.word('LIMPO!', GREEN); else toast('LIMPO!', 2200, 'ok'); }
   const r = run; setTimeout(() => { if (run === r && r.ended) startQuiz(); }, 2500);
 }
 async function correct(st, pr) {
   const r = run; r.busy = true; r.doing = 'Aplicando ' + pr.name; r.xp += XP_STEP; r.step++; const last = r.step >= r.phase.steps.length;
   toast(pr.name + ' · certo! +' + XP_STEP + ' XP', 2000, 'ok'); renderPlay();
   if (r.mode === '3d') {
-    const sm = simOf(pr.id); await applyCar(sm, pr.id, r.phase.id);
+    const sm = simOf(pr.id); arena.final = last; await applyCar(sm, pr.id, r.phase.id); arena.final = false;
     if (run !== r) return;
     r.rinse = needsRinse(sm || '') || st.auto === 'jet';
     if (last) arena.clean();
-  } else await applyPhoto(bench('pBench'), r.step - 1, last, pr.id);
+  } else {
+    /* interior em 3D: se a camera por algum motivo nao esta dentro do carro, volta para dentro antes de aplicar */
+    if (inCab(r.phase.model) && (!arena.cab || arena.cabin.key !== r.phase.model)) { await arena.cabin.set(r.phase.model, r.step - 1); if (run !== r) return; }
+    await applyPhoto(surface('pBench', r.phase.model), r.step - 1, last, pr.id);
+  }
   if (run !== r) return;
   r.busy = false;
   if (r.rinse) { renderPlay(); return; }
@@ -400,6 +513,8 @@ function answer(k) {
 function finish() {
   const p = run.phase, st = run.errors === 0 ? 3 : run.errors <= 2 ? 2 : 1, bonus = st === 3 ? XP_PERFECT : 0;
   run.xp += bonus; const old = S.progress[p.id] || {}, perfect = run.quizOk === p.quiz.length;
+  run.won = REWARD[p.id] && !old.done ? REWARD[p.id] : null;
+  if (run.won && CARS[run.won]) { S.car = run.won; for (const k in thumbs) delete thumbs[k]; }
   S.progress[p.id] = { done: true, stars: Math.max(old.stars || 0, st), quizPerfect: !!(old.quizPerfect || perfect), plays: (old.plays || 0) + 1 };
   S.xp += run.xp; const newM = []; bumpStreak();
   for (const m of MEDALS) if (!S.medals[m.id] && m.ok(S, C)) { S.medals[m.id] = Date.now(); newM.push(m); }
@@ -409,18 +524,20 @@ function renderResult(st, bonus, newM) {
   if (st >= 2 || newM.length) setTimeout(confetti, 250);
   const p = run.phase, hasNext = run.i + 1 < C.phases.length;
   const photo = run.mode !== '3d';
-  $('#rPhoto').hidden = !photo;
+  $('#rPhoto').hidden = !photo || inCab(p.model);
   const prods = [...new Set(p.steps.map(s => s.p))].filter(id => !TOOLS[id]).map(prod);
   $('#resultCard').innerHTML = `<p class="eyebrow">Fase ${p.id} concluída</p>
     <div class="r-head"><h2>${st === 3 ? 'Perfeito' : st === 2 ? 'Muito bem' : 'Concluída'}</h2><span class="stars big" aria-label="${st} de 3 estrelas">${stars(st)}</span></div>
     <div class="gain"><div><b>+${run.xp}</b><small>XP</small></div><div><b>${run.errors}</b><small>erros</small></div><div><b>${run.quizOk}/${p.quiz.length}</b><small>quiz</small></div></div>
+    ${run.won ? `<div class="won"><img src="img/car-${run.won}.webp?v=4" alt=""><p><small>Novo carro na sua garagem</small><b>${esc(VEHICLES[run.won].name)}</b></p></div>` : ''}
     ${bonus ? `<p class="note ok">Bônus sem erros: +${bonus} XP</p>` : ''}
     ${newM.length ? `<div class="newmedals">${newM.map(m => `<span class="medal on"><i class="ic medal"></i><b>${esc(m.name)}</b></span>`).join('')}</div>` : ''}
     <h3>Usados nesta lavagem</h3>
     <div class="kit">${prods.map(x => `<div class="kc">${pic(x)}<div><b>${esc(x.name)}</b><small>${esc(x.kind)}</small></div>${x.buy && x.active !== 0 ? `<button class="btn sm" data-act="buy" data-id="${esc(x.id)}" data-ph="${p.id}"><span>Compre agora</span></button>` : ''}</div>`).join('')}</div>
-    <div class="actions">${hasNext ? '<button class="btn big" data-act="next" data-focus><span>Próxima fase</span></button>' : ''}<button class="btn out" data-act="retryPhase"><span>De novo</span></button><button class="btn out" data-act="garage"><span>Garagem</span></button></div>`;
+    <div class="actions">${run.won ? '<button class="btn big" data-act="showCar" data-focus><span>Ver minha garagem</span></button>' : ''}${hasNext ? `<button class="btn ${run.won ? 'out' : 'big'}" data-act="next" ${run.won ? '' : 'data-focus'}><span>Próxima fase</span></button>` : ''}<button class="btn out" data-act="retryPhase"><span>De novo</span></button><button class="btn out" data-act="garage"><span>Garagem</span></button></div>`;
   show('result');
-  if (photo) { bench('rBench').set(isCar(p) ? 'splash-h' : p.model, 0, true); if (arena) arena.empty(); }
+  if (inCab(p.model)) arena.cabin.set(p.model, 0, true);
+  else if (photo) { bench('rBench').set(isCar(p) ? 'splash-h' : p.model, 0, true); if (arena) arena.empty(); }
   else arena.show({ paint: PAINT[p.id], view: 'hero', word: innerWidth >= 900 ? 'LIMPO!' : '', color: GREEN, spin: true });
   requestAnimationFrame(() => requestAnimationFrame(() => arena && arena.frame()));
 }
@@ -436,11 +553,13 @@ function goLab(id = 'plastico') {
   $('#labShelf').innerHTML = list.map(p => `<div class="item" role="button" tabindex="0" data-lab="${esc(p.id)}" aria-label="${esc(p.name)}"><span class="ip">${pic(p)}</span><b>${esc(p.name)}</b><small>${esc(p.kind)}</small></div>`).join('');
   $('#labCount').textContent = list.length + (list.length === 1 ? ' produto' : ' produtos');
   if (list.length) labPick(list[0].id); else { $('#verdict').className = 'verdict'; $('#verdict').innerHTML = `<p><b>${esc(s.name)}</b> Nenhum produto cadastrado.</p>`; }
-  $('#labPhoto').hidden = !s.photo && !!arena;
+  $('#labPhoto').hidden = !!arena && (!s.photo || inCab(s.photo));
   show('lab'); $('#labShelf').scrollLeft = 0;
   const chip = $(`#chips [data-surf="${s.id}"]`), ch = $('#chips'); if (chip) ch.scrollLeft = chip.offsetLeft - ch.clientWidth / 2 + chip.clientWidth / 2;
-  if (s.photo) { bench('lBench').set(s.photo, 0); if (arena) arena.empty(); }
-  else if (arena) arena.show({ dirt: DIRT[s.car], paint: PAINT[s.car], view: s.view });
+  selT++;
+  if (s.photo && inCab(s.photo)) arena.cabin.set(s.photo, 0);
+  else if (s.photo) { bench('lBench').set(s.photo, 0); if (arena) { arena.cabin.tok++; arena.empty(); } }
+  else if (arena) { arena.cabin.tok++; const mine = lab; arena.use(myCar()).then(() => { if (lab === mine) arena.show({ dirt: DIRT[s.car], paint: PAINT[s.car], view: s.view }); }); }
   else bench('lBench').set('splash-h', 0);
 }
 const labList = () => lab.s.ok.map(id => P[id]).filter(p => p && p.active !== 0);
@@ -456,7 +575,7 @@ async function labApply(id) {
   if (!lab) return;
   const s = lab.s, mine = lab;
   if (s.photo || !arena) {
-    const b = bench('lBench'); await b.set(s.photo || 'splash-h', 0); if (lab !== mine || !b.img || !s.photo) return;
+    const b = surface('lBench', s.photo); await b.set(s.photo || 'splash-h', 0); if (lab !== mine || !(b.img || b.is3d) || !s.photo) return;
     await applyPhoto(b, 0, true, id, true);
   } else {
     arena.show({ dirt: DIRT[s.car], paint: PAINT[s.car], view: s.view });
@@ -480,7 +599,7 @@ function sheet(id) {
 function profile() {
   modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="prof">${avatar(S.player, true)}<div><h2>${esc(S.player.nick)}</h2><p class="muted">${esc(S.player.name)} · Nível ${level()} · ${S.streak.count} ${S.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</p><div class="pbar"><i style="width:${S.xp % 100}%"></i></div><small class="muted">${S.xp % 100}/100 XP para o nível ${level() + 1}</small></div></div>
     <label class="sw"><input type="checkbox" id="optHearts" ${S.hearts ? 'checked' : ''}><span></span><div><b>Vidas</b><small>Cada erro tira uma. Desligue para jogar sem pressão.</small></div></label>
-    <p class="legal">Seus dados ficam só neste navegador.</p><p class="legal">Modelo 3D “2019 Porsche 911 Carrera S Cabriolet (992)” por Ddiaz Design, CC BY 4.0, otimizado para o jogo. Marcas e imagens pertencem aos seus titulares.</p>
+    <p class="legal">Seus dados ficam só neste navegador.</p><p class="legal">Modelos 3D: “Corvette Stingray” por Harri3D (CC BY 4.0), “2023 McLaren Artura” (CC BY 4.0) “2023 Ferrari 296 GTS” e “2021 Ram 1500 TRX” (CC BY-NC-SA 4.0) por Ddiaz Design, “Lamborghini Temerario” por Anatolian Studios (CC BY 4.0), adaptados para o jogo. Marcas e imagens pertencem aos seus titulares.</p>
     <div class="actions"><button class="btn out" data-act="reset"><span>Apagar progresso e trocar de jogador</span></button></div>`);
 }
 function medals() {
@@ -490,7 +609,8 @@ function medals() {
 /* ---------- eventos ---------- */
 document.addEventListener('click', async e => {
   const inf = e.target.closest('[data-info]'); if (inf) { e.stopPropagation(); sheet(inf.dataset.info); return; }
-  const card = e.target.closest('[data-card]'); if (card) { const i = +card.dataset.card; if (i === sel && unlocked(i)) startPhase(i); else select(i, true); return; }
+  const cb = e.target.closest('[data-car]'); if (cb) { openCar(cb.dataset.car); return; }
+  const card = e.target.closest('[data-card]'); if (card) { const i = +card.dataset.card; select(i, true); phaseSheet(i); return; }
   const lp = e.target.closest('[data-lab]'); if (lp) { labPick(lp.dataset.lab); return; }
   const su = e.target.closest('[data-surf]'); if (su) { goLab(su.dataset.surf); return; }
   const it = e.target.closest('.item'); if (it && $('#s-play').classList.contains('on')) { choose(it.dataset.id); return; }
@@ -502,8 +622,11 @@ document.addEventListener('click', async e => {
   switch (a.dataset.act) {
     case 'closeModal': closeModal(); break;
     case 'start': startPhase(a.dataset.i != null ? +a.dataset.i : sel); break;
-    case 'phaseInfo': phaseSheet(sel); break;
     case 'lab': goLab(); break;
+    case 'cars': goPick(); break;
+    case 'pick': confirmPick(); break;
+    case 'showCar': goPick(run.won); break;
+    case 'carBack': if (carFrom === 'pick') goPick(); else goGarage(sel); break;
     case 'lessonNext': if (run.ci < run.phase.lesson.length - 1) { run.ci++; renderLesson(1); } else if (!run.going) { const r = run; r.going = true; await splash('Fase ' + r.phase.id, 'Lavagem', 'go', 900, 'Qual a ordem certa?'); r.going = false; if (run === r) startChallenge(); } break;
     case 'lessonPrev': run.ci = Math.max(0, run.ci - 1); renderLesson(-1); break;
     case 'quizNext': if (run.qi < run.phase.quiz.length - 1) { run.qi++; renderQuiz(); } else finish(); break;
@@ -550,17 +673,18 @@ document.addEventListener('wheel', e => {
   const el = splashEl('Aprenda jogando', '', 'boot', 'Garagem · car detailing');
   const t0 = performance.now(); let loaded = 0, shown = 0;
   (function tick() {
-    shown += (Math.min(.95, loaded * .9 + Math.min(.3, (performance.now() - t0) / 9000)) - shown) * .15; splashPct(el, shown);
+    shown += (Math.min(.97, Math.min(loaded * .9 + .08, (performance.now() - t0) / 3100)) - shown) * .12; splashPct(el, shown);
     splashRaf = requestAnimationFrame(tick);
   })();
   try { C = await loadContent(); } catch (e) { el.remove(); document.body.insertAdjacentHTML('beforeend', '<p class="fatal">Não foi possível carregar o conteúdo do jogo.</p>'); return; }
   P = Object.fromEntries(C.products.map(p => [p.id, p]));
   try {
-    const a = new Arena(); await a.init(k => { loaded = k; }); a.region = region; arena = a;
+    const a = new Arena(); await a.init(k => { loaded = k; }, myCar()); a.region = region; arena = a;
   } catch (e) { console.warn('sem 3D', e); document.body.classList.add('no3d'); }
   loaded = 1;
-  if (S.player) goGarage(); else show('signup');
-  await new Promise(r => setTimeout(r, Math.max(0, 1500 - (performance.now() - t0))));
+  if (S.player) goPick(); else show('signup');
+  await new Promise(r => setTimeout(r, Math.max(0, 3000 - (performance.now() - t0))));
   cancelAnimationFrame(splashRaf); splashPct(el, 1); splashOut(el, () => { });
-  window.__vx = { splash, get S() { return S; }, get run() { return run; }, get C() { return C; }, get arena() { return arena; }, choose, startPhase, startChallenge, answer, finish, goGarage, goLab, select, labPick };
+  if (arena && !window.__nowarm) arena.warm();
+  window.__vx = { splash, get S() { return S; }, get run() { return run; }, get C() { return C; }, get arena() { return arena; }, choose, startPhase, startChallenge, answer, finish, goGarage, goPick, goLab, select, labPick };
 })();

@@ -8,7 +8,7 @@ export const BENCH = {
   leather: { start: { dust: .7, grime: 1, stain: .6, dry: 1, foam: 0 }, steps: [{ foam: 1, grime: .75 }, { grime: .2, stain: .2, dust: 0 }, { foam: 0, grime: 0, stain: 0 }, { dry: 0 }] },
   fabric: { start: { dust: 1, grime: .7, stain: 1, dry: .4, foam: 0 }, steps: [{ dust: 0 }, { foam: 1, stain: .7 }, { stain: .15, grime: .2 }, { foam: 0, stain: 0, grime: 0, dry: 0 }] },
   dash: { start: { dust: 1, grime: .9, stain: .5, dry: 1, foam: 0 }, steps: [{ dust: .15 }, { foam: 1, grime: .4 }, { foam: 0, grime: 0, stain: 0, dust: 0 }, { dry: 0 }] },
-  engine: { start: { dust: .9, grime: 1, stain: 1, dry: .9, foam: 0 }, steps: [{ foam: 1, grime: .6 }, { grime: .1, stain: .2, foam: .5 }, { foam: 0, dust: 0, stain: 0, grime: 0 }, { dry: 0 }] }
+  engine: { start: { dust: .9, grime: 1, stain: 1, dry: .9, foam: 0 }, steps: [{}, { foam: 1, grime: .6 }, { grime: .1, stain: .2, foam: .5 }, { foam: 0, dust: 0, stain: 0, grime: 0 }, { dry: 0 }] }
 };
 
 let seed = 7;

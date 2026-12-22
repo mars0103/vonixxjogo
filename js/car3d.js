@@ -13,8 +13,11 @@ const CAR_LEN = 4.07;
 
 /* ---------------- shader do carro (injetado no MeshPhysicalMaterial) ---------------- */
 const VX_HEAD = /* glsl */`
-uniform sampler2D uM0,uM1,uM2,uM3,uM4,uZone;
-uniform vec3 uBMin,uBSize,uPaint; uniform float uPaintOn,uBefore,uSeed,uShow,uFloorY,uCarH,uFoamGate;
+uniform sampler2D uM0,uM1,uM2,uM3,uM4,uZone,uLogo;
+uniform float uCab; uniform vec4 uCabA,uCabB; uniform vec2 uCabF; /* interior: estado antes/depois (po, sujeira, mancha, ressecado) e espuma */
+uniform vec4 uLogoBox; /* logo no capo: centro x, centro z, meia largura, meio comprimento (0 = sem logo) */
+uniform vec3 uBMin,uBSize,uPaint; uniform float uPaintOn,uBefore,uSeed,uShow,uFloorY,uCarH,uFoamGate,uGloss,uSwirlK,uDusty;
+uniform vec4 uWh[4];
 varying vec3 vWP; varying vec3 vWN; varying float vExt;
 vec2 vxTile(float y, vec3 q){ float col=mod(y,${COLS}.), row=floor(y/${COLS}.);
   vec2 t=vec2(clamp(q.z*${NZ}.,.5,${NZ}.-.5), clamp(q.x*${NX}.,.5,${NX}.-.5));
@@ -65,10 +68,14 @@ const VX_MAIN = /* glsl */`
   /* troca de cor da pintura (mantem o sombreado do mapa original) */
   if(uPaintOn>.5 && paint>.01){ float l=dot(c,vec3(.3,.59,.11)); vec3 s=c/max(max(c.r,max(c.g,c.b)),1e-4); float sat=1.-min(s.r,min(s.g,s.b));
     float ref=mix(.30,.155,smoothstep(.25,.5,sat)); c=mix(c,uPaint*clamp(l/ref,.55,1.35),paint); }
+  float logo=0.;
+  if(uLogoBox.z>0.){ vec2 lu=vec2(.5-(wp.x-uLogoBox.x)/(2.*uLogoBox.z), .5+(wp.z-uLogoBox.y)/(2.*uLogoBox.w));
+    if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.) logo=texture(uLogo,lu).r*paint*smoothstep(.3,.5,nW.y); }
+  c=mix(c,vec3(.8),logo);
   float L0=dot(c,vec3(.3,.59,.11));
   vec3 P=wp*vec3(1.); float n1=vxF(P*2.2+uSeed), n2=vxF(P*6.+11.+uSeed);
   vxPlane(wp,nW); vec2 p2=vxP2*100.; /* cm */
-  float rough=.45; float rw=0.; float cc=paint*E; float ccr=.04; float metK=1.; vec3 Nw=nW; float na=0.;
+  float rough=.45; float rw=0.; float cc=paint*E; float ccr=.04; float metK=1.-logo; vec3 Nw=nW; float na=0.;
   float surf=E*(1.-other*.6);
 
   /* pelicula de po / poluicao */
@@ -91,17 +98,25 @@ const VX_MAIN = /* glsl */`
 
   /* barro e respingos (parte baixa e caixas de roda) */
   float mudN=vxF(P*3.1+3.1+uSeed*2.);
-  float mc=mud*smoothstep(.40,.62,mudN*.85+low*.55-.06)*surf*(1.-glass*.7);
-  vec3 mudCol=mix(vxSRGB(vec3(.30,.21,.13)),vxSRGB(vec3(.20,.14,.09)),n2);
-  c=mix(c,mudCol,mc*.92); rough=mix(rough,.95,mc); rw=max(rw,mc); cc*=1.-mc; metK*=1.-mc;
+  float mc=mud*smoothstep(.22,.46,mudN*.85+low*.7+.12)*surf*(1.-glass*.7);
+  /* barro seco e encrostado: torroes mais claros onde e fino, escuro e grosso embaixo, com rachaduras */
+  vec3 vm=vxVor(p2/7.5); float crack=1.-smoothstep(.0,.09,vm.z-vm.x); float thick=clamp(mud*(.3+.9*low)+.25*mudN,0.,1.);
+  vec3 mudCol=mix(vxSRGB(vec3(.66,.30,.13)),vxSRGB(vec3(.38,.15,.065)),clamp(thick*.9+.25*n2,0.,1.));
+  mudCol=mix(mudCol,vxSRGB(vec3(.2,.08,.04)),crack*.6*step(.2,mc));
+  mudCol+=vec3(.09,.04,.02)*smoothstep(.55,.15,vm.x)*(1.-crack)*step(.2,mc);
+  c=mix(c,mudCol,min(1.,mc*1.1)); rough=mix(rough,.9,mc); rw=max(rw,mc); cc*=1.-mc; metK*=1.-mc;
   /* respingos de barro, piche e particulas ferrosas compartilham uma grade de Voronoi (shader mais leve) */
   if(mud+tar+iron>.02){ vec3 v=vxVor(p2/1.7);
     float sp=step(.70-.25*low,v.y)*smoothstep(.30,.12,v.x)*mud*low*surf; c=mix(c,vxSRGB(vec3(.22,.15,.1)),sp*.85); rough=mix(rough,.95,sp); cc*=1.-sp;
     float h3=vxH2(vec2(v.y,7.7));
-    float d=step(.86-.14*low,h3)*smoothstep(.22,.12,v.x)*tar*(.3+.7*low)*E*(paint+metal);
-    c=mix(c,vec3(.0018,.0015,.0012),d*.95); rough=mix(rough,.35,d); cc*=1.-d*.6;
-    float di=step(.45,h3)*step(h3,.80)*smoothstep(.13,.06,v.x)*iron*(.25+.75*max(low,rub+metal))*E;
-    c=mix(c,vxSRGB(vec3(.55,.27,.11)),di*.8); rough=mix(rough,.9,di); }
+    /* piche: respingos pretos e brilhantes de alguns centimetros, mais nas laterais baixas */
+    vec3 vt=vxVor(p2/15.); float ht=vxH2(vec2(vt.y,7.7));
+    float d=step(.74-.22*low,ht)*smoothstep(.40,.24,vt.x)*tar*(.25+.75*low)*E*(paint+metal);
+    c=mix(c,vec3(.004,.0035,.003),d*.97); rough=mix(rough,.22,d); cc*=1.-d*.7;
+    /* particulas ferrosas: pontinhos laranja de ferrugem */
+    vec3 vi=vxVor(p2/3.2); float hi=vxH2(vec2(vi.y,3.3));
+    float di=step(.35,hi)*smoothstep(.24,.12,vi.x)*iron*(.35+.65*max(low,rub+metal))*E;
+    c=mix(c,vxSRGB(vec3(.62,.28,.09)),di*.9); rough=mix(rough,.85,di); }
 
   /* reacao do IZER: roxo que escorre */
   {
@@ -125,14 +140,50 @@ const VX_MAIN = /* glsl */`
   float prot=max(max(wax*.8,seal),hyd*.92);
   float sm=clamp((1.-grit)*.28+(1.-swirl*(1.-pol))*.22+prot*.5+pol*.1,0.,1.);
   float cleanK=clamp(1.-filmA*1.2-mc*.8,0.,1.);
-  float G=sm*cleanK;
+  float G=clamp(sm+uGloss,0.,1.)*cleanK;
   float pk=paint*E;
   vec3 lv=vec3(dot(c,vec3(.3,.59,.11)));
   c=mix(c,mix(lv,c,1.+.25*G),pk); c*=1.-.08*seal*pk;
   c=mix(c,c*mix(vec3(1.),vec3(1.04,1.0,.93),wax*(1.-seal)),pk);
   cc=mix(cc, cc*(.35+.65*G)+.0, pk);
   ccr=mix(.32,.025,clamp(G*1.1,0.,1.)); ccr+=swirl*(1.-pol)*.06*(1.-prot);
-  rough=mix(rough,mix(.55,.28,G),pk*(1.-filmA)); rw=max(rw,pk);
+  rough=mix(rough,mix(.55,.28-.16*uGloss,G),pk*(1.-filmA)); rw=max(rw,pk);
+
+  /* correcao de pintura, bem visivel: riscos circulares -> (corte) hologramas -> (refino) oleo do polimento -> (revelador) limpo -> vitrificado */
+  if(uSwirlK>.5){
+    float cut=clamp(pol,0.,1.), sw=swirl*pk, deep=sw*(1.-cut), holo=sw*cut;
+    if(deep>.02){
+      c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*.55+vec3(.16,.17,.2),deep*.62); rough=mix(rough,.46,deep); cc*=1.-.65*deep;
+      for(int k=0;k<2;k++){
+        vec3 v=vxVor(p2/(k==0?17.:11.)+float(k)*7.3);
+        float ang=atan(vxOff.y,vxOff.x), line=pow(abs(sin(v.x*(k==0?13.:9.)+v.y*6.)),9.);
+        line*=smoothstep(.1,.7,sin(ang*3.+v.y*40.)*.5+.5)*smoothstep(.78,.3,v.x);
+        c=mix(c,vec3(.72,.78,.95),line*deep*.75);
+      }
+    }
+    if(holo>.02){
+      float h=sin((p2.x+p2.y*.55)*.2+sin(p2.y*.07)*1.8);
+      c+=(.5+.5*cos(h*2.6+vec3(0.,2.1,4.2)))*smoothstep(.15,1.,h)*holo*.2; rough=mix(rough,.24,holo*.6);
+    }
+    float oil=lube*pk;
+    if(oil>.02){
+      float streak=smoothstep(.1,.9,sin(p2.y*.33+sin(p2.x*.1)*2.2)*sin(p2.x*.06+1.7)*.5+.5);
+      c=mix(c,vec3(.34,.37,.45),oil*(.25+.3*streak)); rough=mix(rough,.34,oil*.6);
+    }
+    float co=seal*pk; c*=1.-.24*co; rough=mix(rough,.04,co); cc=max(cc,co); ccr=mix(ccr,.01,co);
+  }
+
+  /* protecao rapida: carro empoeirado e fosco ate receber o Hydrox */
+  if(uDusty>.5){
+    float dust=film*pk;
+    if(dust>.02){
+      float g=vxN(wp*5.5), g2=vxN(wp*38.);
+      c=mix(c,vec3(.36,.31,.24)*(.8+.4*g2),dust*(.45+.4*g)); rough=mix(rough,.85,dust); cc*=1.-.85*dust;
+    }
+    float dull=(1.-clamp(hyd,0.,1.))*pk;
+    cc*=1.-.45*dull; rough=mix(rough,.34,dull*.8);
+    float shine=clamp(hyd,0.,1.)*pk; c*=1.-.18*shine; cc=max(cc,shine); ccr=mix(ccr,.01,shine); rough=mix(rough,.05,shine);
+  }
 
   /* pneus e plasticos */
   {
@@ -174,7 +225,8 @@ const VX_MAIN = /* glsl */`
     float st=smoothstep(.38,.7,vxN(vec3(p2.x*.15,1.7,wp.z*9.)+uSeed));
     f=max(f,fd*st*.85)*E*(1.-other*.5);
     /* limpador de pneu/roda: a espuma so pega na borracha (1) ou na borracha e no aro (2) */
-    if(uFoamGate>.5) f*=rub+(uFoamGate>1.5?metal:0.);
+    if(uFoamGate>.5){ float inW=0.; for(int k=0;k<4;k++) if(uWh[k].w>0. && distance(wp.yz,uWh[k].yz)<uWh[k].w*1.12 && abs(wp.x-uWh[k].x)<.36) inW=1.;
+      f*=(rub+(uFoamGate>1.5?metal:0.))*inW; }
     if(f>.02){
       float clump=n1*.6+n2*.4;
       float th=clamp(f*(.35+1.1*clump)+f*f*.25,0.,1.);
@@ -206,6 +258,21 @@ const VX_MAIN = /* glsl */`
 #endif
     }
   }
+#ifndef VX_GLASS
+  if(uCab>.5 && paint<.5){
+    float w=clamp(m4.r,0.,1.); vec4 s=mix(uCabA,uCabB,w); float fo=mix(uCabF.x,uCabF.y,w);
+    float lum=dot(c,vec3(.3,.59,.11));
+    c=c*1.5+.006;
+    c=mix(c,vec3(lum)*1.1+vxSRGB(vec3(.30,.27,.24))*.5,s.w*.75);
+    float ag=s.y*smoothstep(.34,.66,vxF(wp*7.+3.)); c=mix(c,vxSRGB(vec3(.40,.30,.18)),ag*.75);
+    float ab=s.z*smoothstep(.55,.66,vxF(wp*4.5+9.)); c=mix(c,vxSRGB(vec3(.26,.15,.07)),ab*.88);
+    c=mix(c,vxSRGB(vec3(.64,.56,.43)),s.x*.42*(.3+vxN(wp*14.)));
+    float sd=smoothstep(.79,.86,vxN(wp*150.))*s.x*.8; c=mix(c,vxSRGB(vec3(.86,.79,.63)),sd);
+    rough=mix(.4,.92,clamp(max(s.w,max(ag,s.x)),0.,1.)); rw=1.; cc=0.; metK=0.; na=0.;
+    if(fo>.01){ float al=smoothstep(.40,.60,vxF(wp*9.+21.)*.9+fo*.09)*fo; vec3 vb=vxVor(vec2(wp.x+wp.y,wp.z+wp.y*.5)*60.); float bub=smoothstep(.6,.15,vb.x);
+      c=mix(c,vxSRGB(vec3(.86,.90,.95))*(.76+.3*bub),al*.95); rough=mix(rough,.55,al); }
+  }
+#endif
   vxCol=c; vxRough=clamp(rough,.02,1.); vxRW=clamp(rw,0.,1.); vxMetK=clamp(metK,0.,1.);
   vxCC=clamp(cc,0.,1.); vxCCR=clamp(ccr,.02,1.); vxNw=Nw; vxNA=clamp(na,0.,1.); vxAlpha=gAlpha;
 }
@@ -281,7 +348,7 @@ function shadowTex() {
 /* ---------------- classe principal ---------------- */
 export class Car3D {
   constructor(canvas) {
-    const R = this.R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', premultipliedAlpha: true });
+    const R = this.R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: Car3D.aa !== false, powerPreference: 'high-performance', premultipliedAlpha: true });
     R.setClearColor(0x000000, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputColorSpace = THREE.SRGBColorSpace;
     R.autoClear = false;
     this.scene = new THREE.Scene(); this.scene.environment = studioEnv(R);
@@ -297,14 +364,16 @@ export class Car3D {
     this.M = [0, 1, 2, 3, 4].map(mk);
     this.U = {
       uM0: { value: this.M[0].texture }, uM1: { value: this.M[1].texture }, uM2: { value: this.M[2].texture }, uM3: { value: this.M[3].texture }, uM4: { value: this.M[4].texture },
-      uBMin: { value: new THREE.Vector3() }, uBSize: { value: new THREE.Vector3(1, 1, 1) }, uPaint: { value: new THREE.Color() }, uPaintOn: { value: 0 },
-      uBefore: { value: 0 }, uMirror: { value: 0 }, uSeed: { value: 3.7 }, uShow: { value: 0 }, uFloorY: { value: 0 }, uCarH: { value: 1.5 }, uFoamGate: { value: 0 }
+      uBMin: { value: new THREE.Vector3() }, uBSize: { value: new THREE.Vector3(1, 1, 1) }, uPaint: { value: new THREE.Color() }, uPaintOn: { value: 0 }, uGloss: { value: 0 }, uSwirlK: { value: 0 }, uDusty: { value: 0 },
+      uBefore: { value: 0 }, uMirror: { value: 0 }, uSeed: { value: 3.7 }, uShow: { value: 0 }, uFloorY: { value: 0 }, uCarH: { value: 1.5 }, uFoamGate: { value: 0 }, uWh: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+      uCab: { value: 0 }, uCabA: { value: new THREE.Vector4() }, uCabB: { value: new THREE.Vector4() }, uCabF: { value: new THREE.Vector2() },
+      uLogo: { value: null }, uLogoBox: { value: new THREE.Vector4() }
     };
     /* passe de pintura das mascaras */
     this.pScene = new THREE.Scene(); this.pCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const pu = { uSrc: { value: null }, uSel: { value: new THREE.Vector4() }, uInv: { value: 0 }, uD: { value: new THREE.Vector4() }, uC: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() }, uR: { value: new THREE.Vector3() }, uMode: { value: 0 }, uLo: { value: new THREE.Vector3() }, uHi: { value: new THREE.Vector3() }, uBMin: this.U.uBMin, uBSize: this.U.uBSize };
+    const pu = { uSrc: { value: null }, uSel: { value: new THREE.Vector4() }, uInv: { value: 0 }, uD: { value: new THREE.Vector4() }, uC: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() }, uR: { value: new THREE.Vector3() }, uMode: { value: 0 }, uLo: { value: new THREE.Vector3() }, uHi: { value: new THREE.Vector3() }, uSkip: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uBMin: this.U.uBMin, uBSize: this.U.uBSize };
     const fs = /* glsl */`
-      uniform sampler2D uSrc; uniform vec4 uSel,uD; uniform float uInv,uMode; uniform vec3 uC,uC2,uR,uLo,uHi,uBMin,uBSize; varying vec2 vUv;
+      uniform sampler2D uSrc; uniform vec4 uSel,uD; uniform float uInv,uMode; uniform vec3 uC,uC2,uR,uLo,uHi,uBMin,uBSize; uniform vec4 uSkip[4]; varying vec2 vUv;
       void main(){
         vec2 px=vUv*vec2(${AW}.,${AH}.); float col=floor(px.x/${NZ}.), row=floor(px.y/${NX}.); float y=row*${COLS}.+col;
         if(y>${NY}.-.5){ gl_FragColor=vec4(0.); return; }
@@ -313,7 +382,9 @@ export class Car3D {
         float d=min(distance(w,uC),distance(w,uC2));
         float b=(1.-smoothstep(uR.y-uR.z,uR.y,d))*(uR.x<0.?1.:smoothstep(uR.x,uR.x+uR.z,d));
         /* modo 1: caixa (peca do carro); pesos lineares, entao fatias e pecas vizinhas somam exatamente 1 */
-        if(uMode>.5&&uMode<1.5){ vec3 k=clamp((min(uHi,w+.04)-max(uLo,w-.04))/.08,0.,1.); b=k.x*k.y*k.z; }
+        if(uMode>.5&&uMode<1.5){ vec3 k=clamp((min(uHi,w+.04)-max(uLo,w-.04))/.08,0.,1.); b=k.x*k.y*k.z;
+          /* rodas que ficam de fora enquanto se pinta a lataria (xyz = centro, w = raio; 0 = nenhuma) */
+          for(int i=0;i<4;i++){ vec4 s=uSkip[i]; if(s.w>0.&&distance(w.yz,s.yz)<s.w&&abs(w.x-s.x)<.34) b=0.; } }
         /* modo 2: cilindro em volta do eixo da roda */
         else if(uMode>1.5){ b=(1.-smoothstep(uR.y-.04,uR.y,distance(w.yz,uC.yz)))*(1.-smoothstep(.22,.27,abs(w.x-uC.x))); }
         float m=1.; if(dot(uSel,uSel)>0.){ m=dot(texture2D(uSrc,vUv),uSel); if(uInv>.5) m=1.-m; }
@@ -328,7 +399,8 @@ export class Car3D {
   }
 
   async load(url, onProg, onPreview) {
-    const g = await new GLTFLoader().loadAsync(url, e => { if (e.total && onProg) onProg(e.loaded / e.total); });
+    /* aceita a url ou um glTF ja carregado ({ scene }), para trocar de carro sem baixar de novo */
+    const g = typeof url !== 'string' ? url : await new GLTFLoader().loadAsync(url, e => { if (e.total && onProg) onProg(e.loaded / e.total); });
     const root = this.root = g.scene;
     root.updateMatrixWorld(true);
     let box = new THREE.Box3().setFromObject(root);
@@ -366,8 +438,11 @@ export class Car3D {
             color: paint ? new THREE.Color(.3, .3, .3) : src.color, map: paint ? white : (src.map || white),
             normalMap: src.normalMap, normalScale: src.normalScale, roughnessMap: paint ? null : src.roughnessMap, metalnessMap: paint ? null : src.metalnessMap,
             emissive: src.emissive, emissiveMap: src.emissiveMap,
-            roughness: paint ? .34 : src.roughness, metalness: paint ? .35 : src.metalness, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.15, side: src.side
+            roughness: paint ? .1 : src.roughness, metalness: paint ? .7 : src.metalness, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: paint ? 2.4 : 1.15, side: src.side
           });
+          if (this.dullMats && this.dullMats.includes(key)) { m.clearcoat = 0; m.envMapIntensity = .3; m.roughness = Math.max(m.roughness, .6); m.metalness = 0; }
+          /* lanternas e farois: vermelho vivo, definido pelo app */
+          if (this.redMats && this.redMats.includes(key)) { m.color = new THREE.Color(.8, .02, .02); m.map = white; m.emissive = new THREE.Color(.9, 0, 0); m.emissiveMap = null; m.emissiveIntensity = .9; m.metalness = 0; m.roughness = .2; m.clearcoat = 0; m.envMapIntensity = .4; m.transparent = false; }
         } else {
           m = new THREE.MeshPhysicalMaterial({
             map: src.map, normalMap: src.normalMap, normalScale: src.normalScale, roughnessMap: src.roughnessMap, metalnessMap: src.metalnessMap, aoMap: src.aoMap, aoMapIntensity: .8,
@@ -422,6 +497,16 @@ export class Car3D {
     return true;
   }
 
+  /* tira o carro atual da cena. A geometria fica: e compartilhada com o glTF de origem */
+  unload() {
+    if (!this.root) return;
+    this.ready = false; this.preview = false; this.anim = null;
+    for (const o of [this.root, this.mirror, this.shadow, this.floor]) this.scene.remove(o);
+    /* os materiais NAO sao descartados: o programa de shader compilado fica no cache e a proxima troca de carro nao recompila (custava 7-10 s) */
+    for (const o of [this.shadow, this.floor]) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); }
+    this.reflRT.dispose(); this.root = this.mirror = this.shadow = this.floor = this.reflRT = null; this.meshes = [];
+  }
+
   /* pontos de amostra na superficie externa (espelho de CPU para metricas) */
   buildSamples(N = 7000) {
     const tris = []; let total = 0; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
@@ -457,7 +542,8 @@ export class Car3D {
 
   clearMasks(init = INIT) {
     const R = this.R, prev = R.getRenderTarget(), cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha();
-    this.M.forEach((t, i) => { R.setRenderTarget(t); R.setClearColor(new THREE.Color(init[i][0], init[i][1], init[i][2]), init[i][3]); R.clear(true, false, false); });
+    this.M.forEach((t, i) => { R.setRenderTarget(t); /* os canais sao dados, nao cor: grava direto, sem o three multiplicar RGB pelo alpha (zerava a sujeira quando o alpha era 0) */
+      R.setClearColor(0x000000, 0); R.state.buffers.color.setClear(init[i][0], init[i][1], init[i][2], init[i][3], false); R.clear(true, false, false); });
     R.setRenderTarget(prev); R.setClearColor(cc, ca);
   }
 
@@ -465,6 +551,7 @@ export class Car3D {
   stamp(entries, shape, scale) {
     const R = this.R, U = this.pU, prev = R.getRenderTarget();
     if (shape.c) { U.uC.value.copy(shape.c); U.uC2.value.copy(shape.c2 || shape.c); } U.uR.value.set(shape.r0 ?? -1, shape.r1 ?? 1, shape.soft ?? shape.r1 ?? 1);
+    U.uSkip.value.forEach((v, i) => { const s = this.skip && this.skip[i]; if (s) v.set(s.x, s.y, s.z, s.r); else v.set(0, 0, 0, 0); });
     U.uMode.value = shape.box ? 1 : shape.cyl ? 2 : 0; if (shape.box) { U.uLo.value.copy(shape.box.min); U.uHi.value.copy(shape.box.max); }
     for (const e of entries) {
       if (e.m) { U.uSrc.value = this.M[e.m[0]].texture; const s = [0, 0, 0, 0]; s[e.m[1]] = 1; U.uSel.value.set(...s); U.uInv.value = e.m[2] ? 1 : 0; }
@@ -495,7 +582,7 @@ export class Car3D {
   resize(W, H, dpr) {
     this.R.setPixelRatio(dpr); this.R.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
     this.W = W; this.H = H;
-    if (this.reflRT) { const rw = Math.round(W * dpr / 2), rh = Math.round(H * dpr / 2); this.reflRT.setSize(rw, rh); this.floor.material.uniforms.uRes.value.set(W * dpr, H * dpr); }
+    if (this.reflRT) { const rd = this.reflDiv || 2, rw = Math.max(8, Math.round(W * dpr / rd)), rh = Math.max(8, Math.round(H * dpr / rd)); this.reflRT.setSize(rw, rh); this.floor.material.uniforms.uRes.value.set(W * dpr, H * dpr); }
     if (this.ready || this.preview) { const s = this.sph(); const d = this.dist(); this.ctl.minDistance = d * .62; this.ctl.maxDistance = d * 1.25; if (!this.anim) this.setSph(s.az, s.pol, Math.min(Math.max(s.r, d * .62), d * 1.25)); }
   }
   update(dt) {
@@ -518,6 +605,8 @@ export class Car3D {
   setPaint(hex) { hex = hex || this.defaultPaint; if (!hex) { this.U.uPaintOn.value = 0; return; } this.U.uPaintOn.value = 1; this.U.uPaint.value.set(hex); }
   renderRefl() {
     if (!this.mirror) return;
+    if (this.noRefl) { if (!this.reflClear) { this.reflClear = true; const R0 = this.R; R0.setRenderTarget(this.reflRT); R0.clear(); R0.setRenderTarget(null); } return; }
+    this.reflClear = false;
     const R = this.R; this.root.visible = false; this.mirror.visible = true; this.floor.visible = false; this.shadow.visible = false; this.U.uMirror.value = 1;
     R.setRenderTarget(this.reflRT); R.clear(); R.render(this.scene, this.cam);
     this.root.visible = true; this.mirror.visible = false; this.floor.visible = true; this.shadow.visible = true; this.U.uMirror.value = 0; R.setRenderTarget(null);

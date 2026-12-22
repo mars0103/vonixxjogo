@@ -1,10 +1,10 @@
 /* Aplicacao manual: painel com barra de progresso e aviso de lugar errado, e a versao para as fotos do interior. */
 
 /* painel da aplicacao. resolve `onSkip` quando o jogador pede para concluir sozinho */
-export function manualHud(name, { bottom = 90, car = true } = {}) {
+export function manualHud(name, { bottom = 90, car = true, nozzle = false } = {}) {
   const el = document.createElement('div'); el.id = 'man';
   el.innerHTML = `<div class="mh"><b></b><em>0%</em></div><div class="mbar"><i></i></div><p></p>
-    <div class="mbtns">${car ? '<button data-m="left" aria-label="Girar para a esquerda">◀ Girar</button><button data-m="right" aria-label="Girar para a direita">Girar ▶</button><button data-m="out" aria-label="Afastar">−</button><button data-m="in" aria-label="Aproximar">+</button>' : ''}<button data-m="skip">Concluir sozinho</button></div>`;
+    <div class="mbtns">${car ? '<button data-m="left" aria-label="Girar para a esquerda">◀ Girar</button><button data-m="right" aria-label="Girar para a direita">Girar ▶</button><button data-m="out" aria-label="Afastar">−</button><button data-m="in" aria-label="Aproximar">+</button>' : ''}${nozzle ? '<button data-m="nzm" aria-label="Bico mais fino">Bico −</button><button data-m="nzp" aria-label="Bico mais largo">Bico +</button>' : ''}<button data-m="skip">Concluir sozinho</button></div>`;
   el.querySelector('b').textContent = name;
   el.style.bottom = Math.max(8, Math.round(bottom)) + 'px';
   const warn = document.createElement('div'); warn.id = 'warn'; warn.setAttribute('role', 'alert'); warn.hidden = true;

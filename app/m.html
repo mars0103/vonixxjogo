@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Garagem Vonixx</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../assets/brand/favicon.png">
+<!-- No celular o jogo roda dentro deste quadro em tela cheia: so carrega depois que o aparelho esta deitado. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:600 17px/1.4 system-ui,sans-serif;touch-action:none}
+  iframe{position:fixed;left:50%;top:50%;width:960px;height:540px;border:0;transform-origin:0 0}
+  #safe{position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  #turn{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,#12237a,#02061c 70%)}
+  @media(orientation:portrait){#turn{display:flex}}
+  #turn img{width:150px}
+  .phone{width:54px;height:94px;border:4px solid #fff;border-radius:11px;animation:turn 2.2s ease-in-out infinite}
+  @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  b{display:block;font-size:26px;font-style:italic;text-transform:uppercase}
+  small{color:#aab4d6;font-size:14px}
+  button{font:800 16px system-ui,sans-serif;text-transform:uppercase;border:0;background:#fff;color:#0a0b0e;padding:13px 24px}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<div id="turn">
+  <img src="../assets/brand/logo-vonixx.svg" alt="Vonixx" style="filter:brightness(0) invert(1)">
+  <div class="phone" aria-hidden="true"></div>
+  <b>Vire o celular</b>
+  <p>Deite o aparelho para a melhor experiência.</p>
+  <button type="button" id="full">Tela cheia e deitado</button>
+  <small>Se a tela não girar, desligue o bloqueio de rotação.</small>
+</div>
+<script>
+  var frame = null;
+  function fit() {
+    var w = innerWidth, h = innerHeight; if (w < h) return;
+    if (!frame) { frame = document.createElement('iframe'); frame.title = 'Garagem Vonixx'; frame.allow = 'fullscreen'; frame.src = 'index.html' + location.search; frame.onload = fit; document.body.appendChild(frame); }
+    /* preenche a tela toda: a altura de 540 (ou a largura de 960, em tela menos larga) e fixa e o resto acompanha a proporcao */
+    var k = Math.min(w / 960, h / 540);
+    frame.style.width = Math.ceil(w / k) + 'px'; frame.style.height = Math.ceil(h / k) + 'px';
+    frame.style.transform = 'scale(' + k + ') translate(-50%,-50%)';
+    /* notch do iPhone: os botoes recuam, o 3D continua ate a borda */
+    var st = getComputedStyle(document.getElementById('safe')), notch = Math.max(parseFloat(st.paddingLeft) || 0, parseFloat(st.paddingRight) || 0);
+    /* alguns navegadores (Chrome no iPhone) ja deixam o notch de fora da pagina: ai nao precisa recuar de novo */
+    if (Math.max(screen.width, screen.height) - w >= notch) notch = 0;
+    var doc = frame.contentDocument; if (doc && doc.documentElement) doc.documentElement.style.setProperty('--safe', Math.round(notch / k) + 'px');
+  }
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  /* Android: entra em tela cheia e trava deitado. iPhone nao permite, entao vale so o aviso. */
+  document.getElementById('full').onclick = function () {
+    var el = document.documentElement, p = el.requestFullscreen ? el.requestFullscreen() : Promise.reject();
+    p.then(function () { return screen.orientation.lock('landscape'); }).catch(function () { });
+  };
+  fit();
+</script>
+</body>
+</html>

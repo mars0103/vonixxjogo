@@ -66,7 +66,7 @@
    "id": "v-cut",
    "name": "V-CUT",
    "kind": "Polidor de corte",
-   "img": null,
+   "img": "v-cut.webp",
    "slug": "v-cut",
    "dilution": "Pronto uso",
    "about": "Polidor com excepcional poder de corte em vernizes mais duros, tecnologia VHP.",
@@ -82,10 +82,10 @@
    "id": "rexer",
    "name": "REXER",
    "kind": "Restaurador de pneus pigmentado",
-   "img": null,
+   "img": "rexer.webp",
    "slug": "rexer",
    "dilution": "",
-   "about": "Restaurador de pneus pigmentado, de alta durabilidade, que forma um filme seco, brilhante e resistente à água.",
+   "about": "Restaurador de pneus pigmentado, de alta durabilidade, que forma um filme seco, brilhante e resistente à água. Aplicação: pincel de cerdas macias (ou aplicador).",
    "how": [
     "Agitar antes de usar.",
     "Lavar bem e secar os pneus com Delet.",
@@ -101,7 +101,7 @@
    "img": "strike.webp",
    "slug": "strike",
    "dilution": "Pronto uso",
-   "about": "Fórmula balanceada que remove piche e a maioria dos resíduos de cola de adesivos e etiquetas.",
+   "about": "Fórmula balanceada que remove piche e a maioria dos resíduos de cola de adesivos e etiquetas. Não prejudica o verniz. Não recomendado em faróis ou superfícies de policarbonato.",
    "how": [
     "Pulverizar uma pequena quantidade na área.",
     "Aguardar 1 minuto e esfregar com pincel ou microfibra.",
@@ -117,12 +117,12 @@
    "img": "izer.webp",
    "slug": "izer",
    "dilution": "Pronto uso",
-   "about": "Remove fuligem de freio oxidado em rodas e elimina a oxidação de material ferroso da pintura.",
+   "about": "Descontaminante ferroso de pH neutro. Remove fuligem de freio oxidado em rodas e elimina a oxidação de material ferroso. Como é neutro, não agride: o uso mais comum é nas rodas, mas ele também pode ser aplicado na pintura com contaminação ferrosa.",
    "how": [
     "Garantir que a superfície esteja fria.",
-    "Pulverizar uma pequena quantidade.",
+    "Pulverizar uma pequena quantidade (aqui, nas rodas).",
     "Aguardar de 2 a 3 minutos e observar a cor roxa ou mais escura.",
-    "Esfregar com escova, pincel ou luva e enxaguar com alta pressão."
+    "Esfregar com escova, pincel ou luva e enxaguar com a lavadora de alta pressão."
    ],
    "sim": "izer"
   },
@@ -146,7 +146,7 @@
    "id": "acidus-fast",
    "name": "ACIDUS FAST",
    "kind": "Limpador ácido automotivo",
-   "img": null,
+   "img": "acidus-fast.webp",
    "slug": "acidus-fast",
    "dilution": "Pronto uso",
    "about": "Limpador ácido para sujeira mineral incrustada em rodas, chassis, emblemas, plásticos externos e metais.",
@@ -161,7 +161,7 @@
    "id": "v-paint",
    "name": "V-PAINT",
    "kind": "Ceramic coating para pintura",
-   "img": null,
+   "img": "v-paint.webp",
    "slug": "v-paint",
    "dilution": "Pronto uso",
    "about": "Ceramic coating para pintura com hidrorrepelência, proteção UV e brilho profundo. Durabilidade de até 2 anos.",
@@ -207,22 +207,22 @@
    "id": "sinergy-wheel",
    "name": "SINERGY WHEEL",
    "kind": "Coating spray para rodas",
-   "img": null,
+   "img": "sinergy-wheel.webp",
    "slug": "sinergywheel",
    "dilution": "Pronto uso",
    "about": "Coating spray que protege e dá brilho às rodas por até 6 meses, com tecnologia Carbosiloxy.",
    "how": [
     "Garantir a roda limpa e seca.",
     "Pulverizar uma pequena quantidade na roda.",
-    "Fazer o acabamento com toalha de microfibra limpa e macia."
+    "Fazer o acabamento com toalha de microfibra limpa e macia. Não precisa enxaguar."
    ],
-   "sim": null
+   "sim": "sinergy"
   },
   {
    "id": "focus",
    "name": "FOCUS",
    "kind": "Removedor de marcas d'água",
-   "img": null,
+   "img": "focus.webp",
    "slug": "focus",
    "dilution": "",
    "about": "Potente removedor de marcas d'água em vidros e espelhos, com pH equilibrado e sem risco de causar manchas.",
@@ -238,7 +238,7 @@
    "id": "prizm",
    "name": "PRIZM",
    "kind": "Restaurador de vidros (uso profissional)",
-   "img": null,
+   "img": "prizm.webp",
    "slug": "prizm",
    "dilution": "Pronto uso",
    "about": "Restaura a transparência de vidros automotivos e remove marcas de água incrustada. Uso exclusivamente profissional.",
@@ -270,7 +270,7 @@
    "id": "revelax",
    "name": "REVELAX",
    "kind": "Revelador de hologramas",
-   "img": null,
+   "img": "revelax.webp",
    "slug": "revelax",
    "dilution": "Pronto uso",
    "about": "Evidencia hologramas e swirls mascarados por ceras, selantes e polidores e descontamina antes de vitrificadores.",
@@ -286,7 +286,7 @@
    "id": "blend-cleaner-wax",
    "name": "BLEND CLEANER WAX",
    "kind": "Cera limpadora 3 em 1",
-   "img": null,
+   "img": "blend-cleaner-wax.webp",
    "slug": "blend-cleaner-wax",
    "dilution": "",
    "about": "Cera 3 em 1 com carnaúba, SiO2 e abrasivos leves: limpa, dá brilho e protege.",
@@ -302,15 +302,15 @@
    "id": "impact",
    "name": "IMPACT",
    "kind": "Multilimpador para limpeza pesada",
-   "img": null,
+   "img": "impact.webp",
    "slug": "impact",
    "dilution": "1:10 limpeza pesada · 1:30 média · 1:50 manutenção",
-   "about": "Limpador universal não corrosivo para insetos, gordura e encardidos em diversas superfícies.",
+   "about": "Multilimpador de limpeza pesada, não corrosivo, para insetos, gordura e encardidos em rodas, motores, pneus, chassis, estofados e pintura. Não é recomendado em plásticos internos e externos nem em bancos de couro.",
    "how": [
-    "Diluir na proporção indicada.",
+    "Diluir na proporção indicada (1:10 pesada · 1:30 média · 1:50 manutenção).",
     "Pulverizar na área a ser limpa.",
     "Usar pincel, escova macia ou aplicador de espuma.",
-    "Enxaguar com cuidado."
+    "Enxaguar com a lavadora."
    ],
    "sim": null
   },
@@ -349,7 +349,7 @@
    "id": "vertex",
    "name": "VERTEX",
    "kind": "Limpador de estofados",
-   "img": null,
+   "img": "vertex.webp",
    "slug": "vertex",
    "dilution": "Pesada 1:20 · Média 1:40 · Leve 1:80",
    "about": "Limpador de estofados automotivos e residenciais, de alta concentração.",
@@ -365,7 +365,7 @@
    "id": "higicouro",
    "name": "HIGICOURO",
    "kind": "Limpador de couro",
-   "img": null,
+   "img": "higicouro.webp",
    "slug": "higicouro",
    "dilution": "Pronto uso",
    "about": "Limpa com segurança bancos e superfícies de couro, sem agredir o material.",
@@ -381,7 +381,7 @@
    "id": "hidracouro",
    "name": "HIDRACOURO",
    "kind": "Hidratante e protetor de couro",
-   "img": null,
+   "img": "hidracouro.webp",
    "slug": "hidracouro",
    "dilution": "Pronto uso",
    "about": "Hidrata e protege bancos de couro, com fórmula à base de lanolina que evita o ressecamento.",
@@ -396,7 +396,7 @@
    "id": "v-energy",
    "name": "V-ENERGY PRO",
    "kind": "Coating para motores",
-   "img": null,
+   "img": "v-energy.webp",
    "slug": "v-energy",
    "dilution": "Pronto uso",
    "about": "Coating semipermanente de alto teor de SiO2 para tratamento e revestimento de motores.",
@@ -411,14 +411,78 @@
    "id": "verom",
    "name": "VEROM",
    "kind": "Verniz de motor à base d'água",
-   "img": null,
+   "img": "verom.webp",
    "slug": "verom",
    "dilution": "",
-   "about": "Protege, dá brilho e renova as superfícies do cofre do motor.",
+   "about": "Verniz de motor à base d'água: protege, dá brilho e renova metais, plásticos, peças pintadas e mangueiras do cofre do motor, com durabilidade de até 4 meses. Resistente a altas temperaturas.",
    "how": [
     "Garantir a superfície limpa e seca.",
     "Aplicar uma pequena névoa até cobrir a peça.",
-    "Aguardar secar por cerca de 1 hora."
+    "Aguardar cerca de 1 hora; para acabamento mais fosco, passar microfibra seca.",
+    "Atenção: nunca aplicar com o motor quente ou ligado."
+   ],
+   "sim": null
+  },
+  {
+   "id": "hydrox-wash",
+   "name": "HYDROX WASH",
+   "kind": "Lava autos 2 em 1 com proteção SiO2",
+   "img": "hydrox-wash.webp",
+   "slug": "hydrox-wash",
+   "dilution": "Canhão de espuma: 50 a 150 ml por litro · Balde: 1:20 a 1:100",
+   "sim": "hydroxwash",
+   "about": "Lava autos 2 em 1: limpa e deposita uma camada protetora de SiO2 na pintura na mesma etapa. A proteção dura até 4 meses e deixa toque liso, brilho e hidrorrepelência.",
+   "how": [
+    "Fazer a pré-lavagem do veículo.",
+    "Agitar devagar e diluir (canhão de espuma ou balde).",
+    "Lavar com a luva de microfibra, sem deixar o produto secar.",
+    "Enxaguar bem com a lavadora e secar com toalha de secagem."
+   ]
+  },
+  {
+   "id": "hydrox-fast",
+   "name": "HYDROX FAST",
+   "kind": "Coating cerâmico hidrorreativo, pronto uso",
+   "img": "hydrox-fast.webp",
+   "slug": "hydrox-fast",
+   "dilution": "Pronto uso",
+   "sim": "hydroxfast",
+   "about": "Coating cerâmico hidrorreativo de alta tecnologia, ativado pela água e sem necessidade de toque. Proteção de até 10 meses na pintura, toque liso e mais brilho. Também pode ser usado em vidros.",
+   "how": [
+    "Lavar o veículo.",
+    "Com o carro ainda molhado e a pintura fria, pulverizar sem deixar secar.",
+    "Enxaguar logo em seguida com a lavadora de alta pressão para ativar.",
+    "Secar o veículo."
+   ]
+  },
+  {
+   "id": "sintra",
+   "name": "SINTRA FAST",
+   "kind": "Limpador bactericida para interior",
+   "img": "sintra.webp",
+   "slug": "sintra-fast",
+   "dilution": "Pronto uso",
+   "about": "Limpador bactericida para a limpeza interna: remove sujeira, manchas e odores e deixa aroma fresco. Indicado para painéis, couro, carpetes e estofados. pH alcalino: não aplicar em vidros automotivos.",
+   "how": [
+    "Pulverizar na superfície.",
+    "Esfregar com pincel, escova macia ou aplicador de espuma, em movimentos circulares.",
+    "Retirar o excesso com microfibra úmida e secar com microfibra seca."
+   ],
+   "sim": null
+  },
+  {
+   "id": "intense",
+   "name": "INTENSE",
+   "kind": "Renovador de plásticos internos",
+   "img": "intense.webp",
+   "slug": "intense",
+   "dilution": "Pronto uso",
+   "about": "Renovador de plásticos internos com proteção UV, acabamento natural e toque seco, com durabilidade de até 6 meses. Só para o interior do veículo (vinil e plásticos). Não recomendado em plásticos externos e em couro.",
+   "how": [
+    "Deixar a superfície limpa e seca.",
+    "Aplicar pouca quantidade com aplicador de microfibra.",
+    "Espalhar até preencher a peça e, se preciso, repetir.",
+    "Remover excessos com microfibra limpa e seca."
    ],
    "sim": null
   }
@@ -426,7 +490,7 @@
  "phases": [
   {
    "title": "Sujeira da cidade",
-   "car": "Porsche 911 · uso urbano",
+   "car": "Corvette Stingray · uso urbano",
    "mode": "3d",
    "model": "fusca",
    "problem": "Uma semana de trânsito: poeira fina na pintura, uma terrinha na parte de baixo e pneus acinzentados.",
@@ -437,7 +501,7 @@
     },
     {
      "t": "Pneus têm produto próprio",
-     "b": "O DELET limpa pneus e borrachas sem deixar aspecto acinzentado. A espuma muda de cor conforme solta a sujeira."
+     "b": "O DELET limpa pneus e borrachas sem deixar aspecto acinzentado, aplicado com o pneu ainda seco. A espuma muda de cor conforme solta a sujeira."
     },
     {
      "t": "Seque e finalize",
@@ -446,17 +510,25 @@
    ],
    "steps": [
     {
+     "p": "delet",
+     "free": true,
+     "text": "Com o pneu ainda seco (como pede a página do Delet): pulverizar a espuma, agir 30 a 60 segundos, esfregar com a escova e enxaguar."
+    },
+    {
      "p": "v-floc",
-     "text": "Lavagem principal, de cima para baixo, com luva de microfibra. Depois enxágue tudo.",
+     "text": "Espuma ativa com o canhão Snow Foam (1:20 na Snow Foam, 1:400 no balde). Depois enxágue tudo.",
      "auto": "jet"
     },
     {
-     "p": "delet",
-     "text": "Pulverizar a espuma, agir 30 a 60 segundos, esfregar e enxaguar."
+     "p": "t-luva",
+     "text": "Lavagem de contato com a Luva de Microfibra Vonixx, sempre pela parte superior, e enxágue."
     },
     {
      "p": "toalha-maxx",
-     "text": "Secagem da pintura após o enxágue."
+     "alt": [
+      "t-soprador"
+     ],
+     "text": "Secagem da pintura após o enxágue (toalha de secagem ou, se tiver, o soprador)."
     },
     {
      "p": "rexer",
@@ -515,7 +587,7 @@
   {
    "id": 2,
    "title": "Barro da estrada",
-   "car": "Porsche 911",
+   "car": "Corvette Stingray",
    "mode": "3d",
    "model": "fusca",
    "problem": "Carro coberto de barro e poeira pesada depois de uma viagem por estrada de terra.",
@@ -529,14 +601,23 @@
      "b": "O V-FLOC é pH neutro e muito lubrificante, o que reduz o risco de micro-riscos na luva. Em balde, 1:400 (cerca de 10 ml em 4 litros)."
     },
     {
+     "t": "Pneus têm produto próprio",
+     "b": "O barro também gruda nos pneus. O DELET limpa pneus e borrachas: a espuma muda de cor conforme solta a sujeira. Depois enxágue com a lavadora."
+    },
+    {
      "t": "Seque para não manchar",
      "b": "Finalize com a Toalha de Secagem Maxx, como recomenda a página do V-FLOC."
     }
    ],
    "steps": [
     {
+     "p": "delet",
+     "free": true,
+     "text": "O barro gruda nos pneus: com o pneu ainda seco, pulverizar a espuma, agir 30 a 60 segundos, esfregar com a escova e enxaguar."
+    },
+    {
      "p": "v-mol",
-     "text": "Lava autos desincrustante para barro e óleo. Sujeira pesada: diluição 1:10."
+     "text": "Lava autos desincrustante para barro e óleo, com a luva de microfibra. Sujeira pesada: diluição 1:10."
     },
     {
      "p": "v-floc",
@@ -544,8 +625,15 @@
      "auto": "jet"
     },
     {
+     "p": "t-luva",
+     "text": "Passar a Luva de Microfibra Vonixx, sempre pela parte superior, e enxaguar."
+    },
+    {
      "p": "toalha-maxx",
-     "text": "A página do V-FLOC recomenda a Toalha de Secagem Maxx para finalizar."
+     "alt": [
+      "t-soprador"
+     ],
+     "text": "A página do V-FLOC recomenda a Toalha de Secagem Maxx para finalizar (ou, se tiver, o soprador)."
     }
    ],
    "wrong": [
@@ -559,7 +647,7 @@
     },
     {
      "p": "rexer",
-     "why": "Restaurador de pneus pigmentado, não é para pintura."
+     "why": "Restaurador de pneus pigmentado: vai no pneu já limpo e seco, no fim, e não serve para pintura."
     }
    ],
    "quiz": [
@@ -592,6 +680,16 @@
      ],
      "a": 1,
      "src": "V-FLOC"
+    },
+    {
+     "q": "Quanto tempo o Delet deve agir no pneu?",
+     "o": [
+      "5 segundos",
+      "30 a 60 segundos",
+      "1 hora"
+     ],
+     "a": 1,
+     "src": "DELET"
     }
    ],
    "note": "A página do V-FLOC pede pré-lavagem antes; usamos o V-MOL nesse papel (composição nossa)."
@@ -599,54 +697,56 @@
   {
    "id": 3,
    "title": "Piche e pontos de ferrugem",
-   "car": "Porsche 911",
+   "car": "Corvette Stingray",
    "mode": "3d",
    "model": "fusca",
-   "problem": "Respingos de piche nas laterais e contaminação ferrosa (pontinhos alaranjados) na pintura.",
+   "problem": "Respingos de piche nas laterais e contaminação ferrosa (fuligem oxidada) nas rodas.",
    "lesson": [
     {
-     "t": "Cada contaminação, um produto",
-     "b": "Piche é resolvido com STRIKE. Pontos de ferrugem na pintura são contaminação ferrosa, tratada com IZER."
+     "t": "Pré-lavagem primeiro",
+     "b": "Antes de qualquer descontaminante, a espuma do V-FLOC tira o excesso de sujeira. Enxágue tudo com a lavadora."
     },
     {
-     "t": "Lave antes de descontaminar",
-     "b": "A página do V-LUB exige lavagem prévia antes da barra descontaminante."
+     "t": "Strike ou Izer, e enxágue",
+     "b": "Piche é resolvido com STRIKE, só nos pontos sujos e longe de faróis e policarbonato. A contaminação ferrosa, mais comum nas rodas, é tratada com IZER. A ordem entre os dois é livre, mas cada um pede enxágue."
     },
     {
-     "t": "Superfície fria e tempo certo",
-     "b": "O IZER pede superfície fria e de 2 a 3 minutos de ação; a cor roxa indica ferro."
+     "t": "Feche com proteção",
+     "b": "Com a pintura limpa e molhada, o HYDROX FAST protege (até 10 meses). Pulverize sem deixar secar e enxágue com alta pressão para ativar."
     }
    ],
    "steps": [
     {
      "p": "v-floc",
-     "text": "Lavagem prévia, exigida pela página do V-LUB antes da barra."
+     "text": "Pré-lavagem com a espuma do V-FLOC (1:20 na Snow Foam) e enxágue com a lavadora."
     },
     {
      "p": "strike",
-     "text": "Remove piche e cola: pulverizar, aguardar 1 minuto, esfregar e enxaguar."
+     "free": true,
+     "text": "Só nos pontos de piche, evitando faróis e policarbonato: pulverizar, aguardar 1 minuto, esfregar e enxaguar com a lavadora."
     },
     {
      "p": "izer",
-     "text": "Superfície fria, agir de 2 a 3 minutos. A cor roxa indica ferro."
+     "free": true,
+     "text": "Aplicar nas rodas, com a superfície fria. Agir de 2 a 3 minutos (a cor roxa indica ferro) e enxaguar com a lavadora."
     },
     {
-     "p": "v-lub",
-     "text": "Lubrificante da barra descontaminante; áreas de até 40 x 40 cm até a pintura ficar lisa."
-    },
-    {
-     "p": "toalha-maxx",
-     "text": "Secagem final."
+     "p": "hydrox-fast",
+     "text": "Proteção: com a pintura limpa, molhada e fria, pulverizar sem deixar secar e enxaguar com a lavadora para ativar."
     }
    ],
    "wrong": [
     {
+     "p": "v-lub",
+     "why": "O V-Lub é o lubrificante da barra descontaminante (argila). Isso é outro processo, não faz parte desta lavagem pesada."
+    },
+    {
      "p": "acidus-fast",
-     "why": "Limpador ácido para sujeira mineral incrustada (rodas, chassis, emblemas). Para piche, o produto específico é o Strike."
+     "why": "Limpador ácido para sujeira mineral incrustada. Para piche, o produto específico é o Strike."
     },
     {
      "p": "v-paint",
-     "why": "O coating pede pintura \"em perfeito estado e livre de riscos\". Selar por cima do piche prende a contaminação."
+     "why": "O coating pede pintura em perfeito estado e livre de riscos, preparada antes. Selar por cima do piche prende a contaminação."
     },
     {
      "p": "glazy",
@@ -685,12 +785,12 @@
      "src": "IZER"
     }
    ],
-   "note": "A ordem Strike, Izer, V-Lub é composição nossa; o Izer informa que não dispensa a descontaminação com V-Bar e V-Lub."
+   "note": "A ordem pré-lavagem, Strike ou Izer, proteção é composição nossa; o Izer informa que não dispensa a descontaminação com barra e V-Lub, que é outro processo."
   },
   {
    "id": 4,
    "title": "Rodas com fuligem de freio",
-   "car": "Porsche 911",
+   "car": "Corvette Stingray",
    "mode": "3d",
    "model": "fusca",
    "problem": "Rodas escurecidas por fuligem de freio e pneus acinzentados e ressecados.",
@@ -711,11 +811,13 @@
    "steps": [
     {
      "p": "izer",
-     "text": "Remove fuligem de freio oxidado em rodas (pronto uso)."
+     "text": "Remove fuligem de freio oxidado em rodas (pronto uso).",
+     "free": true
     },
     {
      "p": "delet",
-     "text": "Com o pneu seco, agir 30 a 60 segundos, esfregar com escova e enxaguar."
+     "text": "Com o pneu seco, agir 30 a 60 segundos, esfregar com escova e enxaguar.",
+     "free": true
     },
     {
      "p": "rexer",
@@ -723,7 +825,7 @@
     },
     {
      "p": "sinergy-wheel",
-     "text": "Coating spray para rodas: roda limpa e seca, até 6 meses de proteção."
+     "text": "Coating spray para rodas: aplicar com a roda limpa e seca e finalizar com microfibra. Não precisa enxaguar. Proteção de até 6 meses."
     }
    ],
    "wrong": [
@@ -777,7 +879,7 @@
   {
    "id": 5,
    "title": "Vidros com marcas d'água",
-   "car": "Porsche 911",
+   "car": "Corvette Stingray",
    "mode": "3d",
    "model": "fusca",
    "problem": "Para-brisa e janelas com manchas de água dura (calcário) que não saem na lavagem.",
@@ -846,10 +948,10 @@
   {
    "id": 6,
    "title": "Swirls e vitrificação",
-   "car": "Porsche 911",
+   "car": "Corvette Stingray",
    "mode": "3d",
    "model": "fusca",
-   "problem": "Pintura preta cheia de micro-riscos circulares (swirls) e hologramas; o dono quer proteção de longa duração.",
+   "problem": "Pintura cheia de micro-riscos circulares (swirls) e hologramas; o dono quer proteção de longa duração.",
    "lesson": [
     {
      "t": "Corrija antes de proteger",
@@ -935,80 +1037,93 @@
   },
   {
    "id": 7,
-   "title": "Plásticos externos e proteção rápida",
-   "car": "Porsche 911",
+   "title": "Proteção rápida com a linha Hydrox",
+   "car": "Corvette Stingray",
    "mode": "3d",
    "model": "fusca",
-   "problem": "Para-choques e frisos acinzentados pelo sol; o cliente quer brilho e repelência sem gastar horas.",
+   "problem": "Carro empoeirado e sem proteção. O cliente quer lavar e proteger rápido, sem gastar horas.",
    "lesson": [
     {
-     "t": "Proteção rápida, hidro-reativa",
-     "b": "O HYDROX PRO é aplicado com o carro molhado e a pintura fria, diluído em 1:20, 1:40 ou 1:60, e ativado com enxágue de alta pressão."
+     "t": "Lava e protege na mesma etapa",
+     "b": "O HYDROX WASH é um lava autos 2 em 1: limpa e deposita proteção de SiO2 (até 4 meses). Canhão de espuma: 50 a 150 ml por litro. Balde: 1:20 a 1:100."
+    },
+    {
+     "t": "A linha Hydrox é ativada pela água",
+     "b": "O HYDROX FAST é pronto uso: com o carro molhado e a pintura fria, pulverize sem deixar secar e enxágue com alta pressão para ativar (até 10 meses)."
     },
     {
      "t": "O último passo é secar",
-     "b": "A página do Hydrox Pro indica secar o veículo ao final."
-    },
-    {
-     "t": "Plástico pede restaurador",
-     "b": "O RESTAURAX devolve cor e protege plásticos externos; reaplicar a cada 60 dias."
+     "b": "Depois do enxágue, seque o veículo. Sem passos longos: a linha Hydrox é focada em agilidade."
     }
    ],
    "steps": [
     {
-     "p": "v-floc",
-     "text": "O Hydrox Pro pede \"lave bem o veículo\"."
+     "p": "hydrox-wash",
+     "text": "Aplicar o Hydrox Wash (canhão de espuma: 50 a 150 ml por litro) e enxaguar com a lavadora."
     },
     {
-     "p": "hydrox-pro",
-     "text": "Com o carro molhado e a pintura fria, pulverizar diluído e enxaguar com alta pressão para ativar."
+     "p": "t-luva",
+     "text": "Lavar com a Luva de Microfibra Vonixx, de cima para baixo, sem deixar o produto secar."
+    },
+    {
+     "p": "hydrox-fast",
+     "text": "Com o carro ainda molhado e a pintura fria, pulverizar sem deixar secar e enxaguar logo em seguida com a lavadora para ativar."
     },
     {
      "p": "toalha-maxx",
-     "text": "Último passo do Hydrox Pro: secar o veículo."
-    },
-    {
-     "p": "restaurax",
-     "text": "Limpar bem e aplicar com aplicador de espuma; repetir a cada 60 dias por fora."
+     "alt": [
+      "t-soprador"
+     ],
+     "text": "Último passo: secar o veículo (toalha de secagem ou, se tiver, o soprador)."
     }
    ],
    "wrong": [
     {
+     "p": "restaurax",
+     "why": "O Restaurax devolve a cor de plástico externo. Esta fase é focada em agilidade com a linha Hydrox."
+    },
+    {
      "p": "v-paint",
-     "why": "A página do V-Paint não recomenda aplicação em plástico."
+     "why": "O V-Paint é um coating de aplicação demorada, para pintura preparada. Aqui o objetivo é lavar e proteger rápido."
     },
     {
-     "p": "rexer",
-     "why": "Pigmentado para pneus."
-    },
-    {
-     "p": "acidus-fast",
-     "why": "Limpador ácido para sujeira mineral; devolver a cor do plástico desbotado é função do Restaurax."
+     "p": "native-paste-wax",
+     "why": "Cera em pasta é aplicada com aplicador e leva mais tempo. A fase pede a linha Hydrox, ativada pela água."
     }
    ],
    "quiz": [
     {
-     "q": "Como o Hydrox Pro é ativado?",
+     "q": "Como o Hydrox Fast é ativado?",
      "o": [
       "Deixando secar ao sol",
       "Enxágue com lavadora de alta pressão",
       "Com polidora"
      ],
      "a": 1,
-     "src": "HYDROX PRO"
+     "src": "HYDROX FAST"
     },
     {
-     "q": "De quanto em quanto tempo reaplicar Restaurax nos plásticos externos?",
+     "q": "O que o Hydrox Wash faz além de limpar?",
      "o": [
-      "Toda semana",
-      "A cada 60 dias",
-      "1 vez por ano"
+      "Deposita proteção de SiO2",
+      "Remove riscos fundos",
+      "Restaura plástico"
+     ],
+     "a": 0,
+     "src": "HYDROX WASH"
+    },
+    {
+     "q": "Como deve estar o carro ao aplicar o Hydrox Fast?",
+     "o": [
+      "Seco e quente",
+      "Molhado e com a pintura fria",
+      "Encerado"
      ],
      "a": 1,
-     "src": "RESTAURAX"
+     "src": "HYDROX FAST"
     }
    ],
-   "note": "Restaurax depois do Hydrox é composição nossa (Restaurax pede superfície limpa)."
+   "note": "A sequência Hydrox Wash, enxágue, Hydrox Fast, enxágue e secagem é composição nossa a partir das páginas dos produtos."
   },
   {
    "title": "Interior: banco de couro",
@@ -1113,8 +1228,8 @@
      "b": "Sujeira pesada 1:20, média 1:40, leve 1:80. Pulverize o produto já diluído."
     },
     {
-     "t": "Escove e retire",
-     "b": "Escove para soltar as manchas e remova o produto. Repita se precisar."
+     "t": "Escove e extraia",
+     "b": "Esfregue com a escova de PPT para soltar a mancha e use a extratora para remover o produto de dentro do tecido. Repita se precisar."
     }
    ],
    "steps": [
@@ -1127,12 +1242,12 @@
      "text": "Pulverizar o Vertex já diluído (1:40 para sujeira média)."
     },
     {
-     "p": "t-escova",
-     "text": "Escovar para soltar as manchas."
+     "p": "t-escova-ppt",
+     "text": "Esfregar com a escova de PPT para soltar as manchas."
     },
     {
-     "p": "t-microfibra",
-     "text": "Retirar o produto e a sujeira solta."
+     "p": "t-extratora",
+     "text": "Passar a extratora para remover o produto e a sujeira do tecido."
     }
    ],
    "wrong": [
@@ -1147,6 +1262,10 @@
     {
      "p": "v-floc",
      "why": "Lava autos é para a parte externa. O estofado pede o Vertex."
+    },
+    {
+     "p": "t-microfibra",
+     "why": "A microfibra não tira o produto de dentro do tecido. Para isso use a extratora."
     }
    ],
    "quiz": [
@@ -1171,7 +1290,7 @@
      "src": "VERTEX"
     }
    ],
-   "note": "A microfibra para retirar o produto é composição nossa; a página do Vertex pede enxaguar bem com água limpa.",
+   "note": "A escova de PPT e a extratora são composição nossa; a página do Vertex pede esfregar e enxaguar bem com água limpa.",
    "id": 9
   },
   {
@@ -1186,12 +1305,12 @@
      "b": "Aspire antes: o pó solto riscaria o plástico na hora de esfregar."
     },
     {
-     "t": "Limpeza com o Impact diluído",
-     "b": "O IMPACT é multilimpador. Para manutenção, 1:50; sujeira média, 1:30."
+     "t": "Limpeza bactericida",
+     "b": "O SINTRA FAST é pronto uso e limpa painéis, couro, carpetes e estofados. Atenção: pH alcalino, não use em vidros."
     },
     {
-     "t": "Devolva a cor do plástico",
-     "b": "O RESTAURAX renova plásticos como painéis. Aplique com aplicador de espuma, sempre em superfície limpa."
+     "t": "Intense por dentro, Restaurax por fora",
+     "b": "O INTENSE renova plásticos internos com proteção UV e toque seco. O RESTAURAX é para plásticos externos."
     }
    ],
    "steps": [
@@ -1200,59 +1319,69 @@
      "text": "Aspirar pó e farelos das frestas e saídas de ar."
     },
     {
-     "p": "impact",
-     "text": "Aplicar o Impact diluído (1:50) e trabalhar com aplicador ou escova macia."
+     "p": "sintra",
+     "text": "Pulverizar o Sintra Fast (pronto uso) e esfregar com escova macia ou aplicador, em movimentos circulares."
     },
     {
      "p": "t-microfibra",
-     "text": "Remover o produto e a sujeira."
+     "text": "Remover o excesso com microfibra úmida e secar com microfibra seca."
     },
     {
-     "p": "restaurax",
-     "text": "Aplicar o Restaurax no plástico limpo."
+     "p": "intense",
+     "text": "Aplicar pouca quantidade de Intense com aplicador de microfibra no plástico limpo e seco."
     }
    ],
    "wrong": [
+    {
+     "p": "restaurax",
+     "why": "O Restaurax é para plásticos externos. No interior, o indicado é o Intense."
+    },
+    {
+     "p": "impact",
+     "why": "A página do Impact diz que ele não é recomendado em plásticos internos e externos."
+    },
     {
      "p": "rexer",
      "why": "Restaurador de pneus pigmentado: mancharia o interior."
     },
     {
-     "p": "hidracouro",
-     "why": "Hidratante de couro. Plástico pede o Restaurax."
-    },
-    {
      "p": "glazy",
      "why": "Produto para vidros."
-    },
-    {
-     "p": "v-paint",
-     "why": "A página do V-Paint não recomenda aplicação em plástico."
     }
    ],
    "quiz": [
     {
-     "q": "Diluição do Impact para manutenção?",
+     "q": "Qual produto renova o plástico INTERNO do painel?",
      "o": [
-      "1:50",
-      "1:10",
-      "Puro"
-     ],
-     "a": 0,
-     "src": "IMPACT"
-    },
-    {
-     "q": "Qual produto renova o plástico do painel?",
-     "o": [
-      "Rexer",
       "Restaurax",
-      "V-Cut"
+      "Intense",
+      "Impact"
      ],
      "a": 1,
-     "src": "RESTAURAX"
+     "src": "INTENSE"
+    },
+    {
+     "q": "Onde o Sintra Fast não deve ser aplicado?",
+     "o": [
+      "Painéis",
+      "Estofados",
+      "Vidros automotivos"
+     ],
+     "a": 2,
+     "src": "SINTRA FAST"
+    },
+    {
+     "q": "Qual a diluição do Sintra Fast?",
+     "o": [
+      "1:50",
+      "Pronto uso",
+      "1:400"
+     ],
+     "a": 1,
+     "src": "SINTRA FAST"
     }
    ],
-   "note": "A diluição de manutenção no interior é composição nossa a partir da tabela do Impact.",
+   "note": "A sequência Aspirador, Sintra, Microfibra, Intense é composição nossa a partir das páginas dos produtos.",
    "id": 10
   },
   {
@@ -1264,40 +1393,44 @@
    "problem": "Motor engordurado e plásticos do cofre ressecados.",
    "lesson": [
     {
-     "t": "Limpe pesado, descontamine, proteja",
-     "b": "O IMPACT limpa gordura (1:10 para limpeza pesada). O REVELAX descontamina e o V-ENERGY PRO reveste com coating."
+     "t": "Proteja a parte elétrica antes de molhar",
+     "b": "Se for possível, proteja as partes elétricas (bateria, alternador, caixa de fusíveis) antes de usar o produto e a água."
     },
     {
-     "t": "O coating pede base limpa",
-     "b": "A página do V-Energy pede lavar o motor e descontaminar com Revelax após secar."
+     "t": "Limpe pesado e enxágue com cuidado",
+     "b": "O IMPACT limpa gordura (1:10 para limpeza pesada). Solte a sujeira com a escova macia e enxágue com a lavadora, com cuidado."
     },
     {
-     "t": "Cuidado com a alternativa",
-     "b": "O VEROM também protege o motor, mas precisa de cerca de 1 hora para secar."
+     "t": "Acabamento com verniz de motor",
+     "b": "O VEROM é um verniz de motor à base d'água. Aplique em superfície limpa e seca e nunca com o motor quente ou ligado."
     }
    ],
    "steps": [
     {
+     "p": "t-protecao",
+     "text": "Se for possível, proteger as partes elétricas antes da limpeza."
+    },
+    {
      "p": "impact",
-     "text": "Multilimpador: 1:10 para limpeza pesada, pincel ou escova e enxágue cuidadoso."
+     "text": "Multilimpador: 1:10 para limpeza pesada, pulverizado na área."
     },
     {
      "p": "t-escova",
-     "text": "Pincel ou escova alcançam os cantos; depois, enxágue cuidadoso."
+     "text": "A escova macia alcança os cantos e solta a gordura."
     },
     {
-     "p": "revelax",
-     "text": "O V-Energy pede descontaminar com Revelax após secar."
+     "p": "t-lavadora",
+     "text": "Enxaguar com a lavadora, com cuidado nas partes elétricas."
     },
     {
-     "p": "v-energy",
-     "text": "Coating para motores, alto teor de SiO2, aplicado com aplicador de espuma ou mini pistola."
+     "p": "verom",
+     "text": "Com o motor frio, desligado, limpo e seco: névoa até cobrir a peça e aguardar cerca de 1 hora."
     }
    ],
    "wrong": [
     {
-     "p": "verom",
-     "why": "Também protege o motor (alternativa mais simples), mas esta fase pede o coating V-Energy; o Verom precisa de cerca de 1 h para secar."
+     "p": "v-energy",
+     "why": "O V-Energy é um coating de processo profissional mais delicado. Para o acabamento do cofre, aqui o indicado é o verniz de motor Verom."
     },
     {
      "p": "native-paste-wax",
@@ -1328,9 +1461,19 @@
      ],
      "a": 1,
      "src": "VEROM"
+    },
+    {
+     "q": "Quando aplicar o Verom?",
+     "o": [
+      "Com o motor quente",
+      "Com o motor frio e desligado",
+      "Com o motor ligado"
+     ],
+     "a": 1,
+     "src": "VEROM"
     }
    ],
-   "note": ""
+   "note": "A ordem proteger, Impact, escova, lavadora, Verom é composição nossa a partir das páginas dos produtos."
   }
  ]
 }
