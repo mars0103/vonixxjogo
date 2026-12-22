@@ -53,7 +53,7 @@ window.VX = (function () {
       how: ['Diluir o produto na proporção indicada.', 'Lavar com luva de microfibra, sempre pelas partes superiores.', 'Mergulhar a luva na solução e esfregar suavemente.', 'Enxaguar até a retirada de todo o produto.', 'Secar por completo para evitar manchas.'],
       dil: 'Leve 1:100 · Média 1:50 · Pesada 1:10', tags: ['Concentrado', 'Alta performance'],
       tool: 'glove', toolLabel: 'Luva de microfibra', r: 0.075, fx: 'suds',
-      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }, { t: 1, d: [0, 0, 0, 1.6] }, { t: 2, d: [0, 0, 0, -0.5] }],
+      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }, { t: 2, d: [0, 0, 0, -0.5] }],
       coverZone: 'body', step: 5
     },
     {
@@ -162,11 +162,11 @@ window.VX = (function () {
     {
       id: 'luva', slug: 'luva-de-microfibra', name: 'Luva de microfibra', kind: 'Acessório de lavagem', cat: 'Acessórios',
       img: 'v-floc.webp', sizes: '',
-      about: 'Luva de microfibra Vonixx para a lavagem de contato, sempre pela parte superior do veículo.',
+      about: 'Acessório (não é produto): serve para espalhar e esfregar o V-Floc, o V-Mol ou o Hydrox Wash, sempre de cima para baixo. A espuma vem do produto, não da luva.',
       how: ['Mergulhar a luva na solução.', 'Lavar de cima para baixo.', 'Enxaguar até retirar todo o produto.'],
       dil: '', tags: [],
       tool: 'glove', toolLabel: 'Luva de microfibra', r: 0.075, fx: 'suds',
-      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }, { t: 1, d: [0, 0, 0, 1.6] }, { t: 2, d: [0, 0, 0, -0.5] }],
+      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }, { t: 2, d: [0, 0, 0, -0.5] }],
       coverZone: 'body', step: 5
     },
     {

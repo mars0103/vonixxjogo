@@ -136,7 +136,7 @@ body.no3d #app{background:url(../img/splash-v.webp?v=25) center/cover}
 .item>small{font-size:.7rem;line-height:1.15;color:var(--mut);margin:0 5px 6px;min-height:2.3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item.used{pointer-events:auto}.item.used>.ip,.item.used>b,.item.used>small{opacity:.32}.item.used .info{opacity:1}
 .item.tool{box-shadow:inset 0 0 0 1px rgba(125,255,155,.5)}
-.item.tool.need{box-shadow:0 0 0 3px var(--go),0 0 22px var(--go);animation:need .9s infinite}
+.item.need{box-shadow:0 0 0 3px var(--go),0 0 22px var(--go);animation:need .9s infinite}
 @keyframes need{50%{transform:translateY(-4px)}}
 .info{position:absolute;top:0;right:0;width:32px;height:30px;background:rgba(0,0,0,.6);font-family:var(--disp);font-weight:800;font-style:italic}
 .shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}

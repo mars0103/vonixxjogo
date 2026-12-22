@@ -2,6 +2,9 @@
 
 Jogo educativo da Vonixx com simulador de lavagem 3D. Desenvolvido por MARS Marketing Empresarial.
 
+## Documentação
+Tudo para a TI e para quem der continuidade está em [`docs/`](docs/README.md): visão geral, infraestrutura e deploy, painel e API (inclusive como trocar o PHP por outra linguagem), conteúdo, código do jogo e um guia para passar a uma IA ([`docs/PARA-IA.md`](docs/PARA-IA.md)).
+
 ## Pastas
 - `app/` jogo, painel (`app/admin/`) e API (`app/api/`, PHP 8 + SQLite)
 - `js/`, `css/`, `index.html` simulador 3D

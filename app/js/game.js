@@ -37,7 +37,7 @@ const tierOf = id => TIERS[{ 1: 0, 2: 1, 3: 2, 4: 2, 5: 1, 6: 4, 7: 2, 8: 2, 9: 
 
 /* equipamentos (nao sao produtos a venda) */
 const TOOLS = {
-  't-luva': { id: 't-luva', name: 'Luva de microfibra', kind: 'Acessório', img: 'img/luva.webp', about: 'A Vonixx indica lavar com a luva de microfibra, sempre pela parte superior do veículo.', how: [] },
+  't-luva': { id: 't-luva', name: 'Luva de microfibra', kind: 'Acessório', img: 'img/luva.webp', about: 'Acessório, não é produto: serve para espalhar e esfregar o V-Floc, o V-Mol ou o Hydrox Wash. A Vonixx indica lavar sempre de cima para baixo.', how: [] },
   't-soprador': { id: 't-soprador', name: 'Soprador', kind: 'Equipamento', img: 'img/soprador.webp', about: 'Seca a água das frestas e da pintura sem encostar. Use, se tiver, no lugar da toalha.', how: [] },
   't-escova-ppt': { id: 't-escova-ppt', name: 'Escova de PPT', kind: 'Acessório', img: 'img/escova-ppt.webp', about: 'Cerdas firmes de polipropileno para esfregar o tecido e soltar a mancha.', how: [] },
   't-extratora': { id: 't-extratora', name: 'Extratora', kind: 'Equipamento', img: 'img/extratora.webp', about: 'Injeta e aspira a água, retirando o produto e a sujeira de dentro do tecido.', how: [] },
@@ -411,7 +411,7 @@ function renderLesson(dir = 1) {
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 async function startChallenge() {
   const p = run.phase; if (p._o) p.steps = p._o.slice(); else p._o = p.steps.slice(); /* ordem original (passos livres podem trocar de lugar) */
-  run.step = 0; run.errors = 0; run.hearts = 5; run.xp = 0; run.busy = false; run.ended = false; run.rinse = false;
+  run.step = 0; run.errors = 0; run.hearts = 5; run.xp = 0; run.busy = false; run.ended = false; run.rinse = false; run.glove = false;
   run.mode = isCar(p) && arena ? '3d' : 'bench';
   const stepIds = p.steps.map(s => s.p), decoys = p.wrong.map(w => w.p).filter(id => TOOLS[id] || (P[id] && P[id].active !== 0)).filter(id => !stepIds.includes(id));
   const alts = p.steps.flatMap(s => s.alt || []);
@@ -430,12 +430,12 @@ function renderPlay() {
   $('#mode').innerHTML = `<span>Aplicação</span><button data-act="mode" data-m="0" class="${S.manual ? '' : 'on'}">Automática</button><button data-act="mode" data-m="1" class="${S.manual ? 'on' : ''}">Manual</button>`;
   $('#slots').innerHTML = p.steps.map((s, i) => `<li class="slot${i < run.step ? ' done' : i === run.step ? ' cur' : ''}"><span class="n">${i < run.step ? '✓' : i + 1}</span><b>${i < run.step ? esc(prod(s.p).name) : i === run.step ? 'Agora' : '—'}</b></li>`).join('');
   $('#s-play .shelf-wrap').classList.toggle('busy', run.busy);
-  $('#plHint').innerHTML = run.busy ? `<b>${esc(run.doing || 'Aplicando')}</b> aguarde…` : run.rinse ? '<b>Enxágue!</b> Toque na Lavadora para tirar o produto.' : run.ended ? '<b>Lavagem concluída.</b> Agora o mini-quiz.' : next ? `<b>Passo ${run.step + 1}/${p.steps.length}</b> Qual vem agora?` : '';
+  $('#plHint').innerHTML = run.busy ? `<b>${esc(run.doing || 'Aplicando')}</b> aguarde…` : run.rinse ? '<b>Enxágue!</b> Toque na Lavadora para tirar o produto.' : run.glove ? '<b>Agora a luva!</b> Pegue a luva de microfibra para esfregar o produto, de cima para baixo.' : run.ended ? '<b>Lavagem concluída.</b> Agora o mini-quiz.' : next ? `<b>Passo ${run.step + 1}/${p.steps.length}</b> Qual vem agora?` : '';
   const item = (id, extra = '') => {
     const pr = prod(id), k = p.steps.findIndex(s => s.p === id), used = (k >= 0 && k < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id));
     return `<div class="item${used ? ' used' : ''}${extra}" role="button" tabindex="0" data-id="${esc(id)}" aria-label="${esc(pr.name)}"><span class="ip">${pic(pr)}</span><b>${esc(pr.name)}</b><small>${esc(pr.kind)}</small>${id === '__jet' ? '' : `<button class="info" data-info="${esc(id)}" aria-label="Ver ficha de ${esc(pr.name)}">i</button>`}</div>`;
   };
-  $('#shelf').innerHTML = (run.mode === '3d' ? item('__jet', ' tool' + (run.rinse ? ' need' : '')) : '') + run.shelf.map(id => item(id)).join('');
+  $('#shelf').innerHTML = (run.mode === '3d' ? item('__jet', ' tool' + (run.rinse ? ' need' : '')) : '') + run.shelf.map(id => item(id, run.glove && id === 't-luva' ? ' need' : '')).join('');
 }
 function choose(id) {
   if (!run || run.busy || run.ended || modalOpen) return;
@@ -463,11 +463,14 @@ function finishWash() {
 }
 async function correct(st, pr) {
   const r = run; r.busy = true; r.doing = 'Aplicando ' + pr.name; r.xp += XP_STEP; r.step++; const last = r.step >= r.phase.steps.length;
-  toast(pr.name + ' · certo! +' + XP_STEP + ' XP', 2000, 'ok'); renderPlay();
+  const gl = r.phase.steps[r.step] && r.phase.steps[r.step].p === 't-luva' && !last;
+  toast(pr.name + ' · certo! +' + XP_STEP + ' XP' + (gl ? ' · agora pegue a luva de microfibra' : ''), gl ? 3200 : 2000, 'ok'); renderPlay();
   if (r.mode === '3d') {
     const sm = simOf(pr.id); arena.final = last; await applyCar(sm, pr.id, r.phase.id); arena.final = false;
     if (run !== r) return;
-    r.rinse = needsRinse(sm || '') || st.auto === 'jet';
+    /* produto de lavagem seguido da luva: o enxague so vem depois de esfregar com a luva */
+    const nx = r.phase.steps[r.step]; r.glove = !last && !!nx && nx.p === 't-luva';
+    r.rinse = (needsRinse(sm || '') && !r.glove) || st.auto === 'jet';
     if (last) arena.clean();
   } else {
     /* interior em 3D: se a camera por algum motivo nao esta dentro do carro, volta para dentro antes de aplicar */
