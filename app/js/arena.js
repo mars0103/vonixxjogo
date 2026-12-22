@@ -8,7 +8,7 @@ import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
 
 const RATE = 10, AMOUNT = 3.6;
 /* onde cada produto vai (o que nao esta aqui vai na pintura toda) */
-const TARGET = { strike: 'tar', 'v-floc': 'wash', 'hydrox-wash': 'wash', 'v-mol': 'wash', 'toalha-maxx': 'wash', delet: 'wheels', rexer: 'wheels', shiny: 'wheels', 'sinergy-wheel': 'rims', focus: 'glass', glazy: 'glass', restaurax: 'plastic' };
+const TARGET = { strike: 'tar', 'v-floc': 'wash', 'hydrox-wash': 'wash', 'v-mol': 'wash', 'toalha-maxx': 'wash', delet: 'wheels', rexer: 'wheels', shiny: 'wheels', 'sinergy-wheel': 'rims', focus: 'glass', glazy: 'glass', restaurax: 'plastic', sintra: 'plastic' };
 /* a toalha do ultimo passo leva embora tudo (sujeira, produto e agua) exatamente por onde passa */
 const WIPE_ALL = [...[0, 1, 2].map(t => ({ t, d: [-9, -9, -9, -9] })), { t: 3, d: [0, 0, 0, -9] }];
 /* na fase dos micro-riscos cada produto da correcao faz uma coisa: corte, refino (deixa oleo) e revelador */
@@ -478,7 +478,7 @@ export class Arena {
     if (wipe) p = Object.assign({}, p, { act: WIPE_ALL });
     else if (this.car.U.uSwirlK.value && CORRECT[pid]) p = Object.assign({}, p, { act: CORRECT[pid] });
     /* o enxague repete o caminho do produto que acabou de ser aplicado */
-    const target = where || ((pid === 'toalha-maxx' || pid === 't-soprador') && phase === 5 ? 'glass' : wipe ? 'wash' : jet ? this.lastTarget || 'wash' : pid === 'izer' ? 'rims' : TARGET[pid] || 'paint');
+    const target = where || ((pid === 'toalha-maxx' || pid === 't-soprador') && phase === 4 ? 'glass' : wipe ? 'wash' : jet ? this.lastTarget || 'wash' : pid === 'izer' ? 'rims' : TARGET[pid] || 'paint');
     this.lastTarget = target;
     /* pintura e rodas sao passos separados: a passada na lataria nao pode pintar a roda antes da hora */
     this.car.skip = /^(paint|tar)/.test(target) ? this.wheels.map((w, i) => ({ x: w.x, y: w.y, z: w.z, r: this.tireR[i] })) : null;

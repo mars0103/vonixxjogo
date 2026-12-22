@@ -3,6 +3,7 @@ import { Arena, CLEAN, CARS, VEHICLES } from './arena.js';
 import { manualHud, photoManual } from './manual.js';
 import { Bench } from './detail.js';
 import { CABIN } from './cabin.js';
+import { imgKey } from './detail.js';
 
 const API = 'api/index.php';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,23 +18,22 @@ const Z = [0, 0, 0, 0];
 const DIRT = {
   1: [[1, .55, 0, .3], [1, .3, 0, 0], [0, 0, 0, .65], [0, 0, 0, 1], Z],
   2: [[1, 1, 1, 1], [1, 1, 0, 0], [0, 0, 0, 1], [0, 0, 0, 1], Z],
-  3: [[1, 0, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z],
-  4: [[1, 1, 0, 1], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], Z],
-  5: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 0], Z], /* fase dos vidros: so os vidros */
-  6: [[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z],
-  7: [[1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z]
+  3: [[1, 1, 0, 1], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], Z],
+  4: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 0], Z], /* fase dos vidros: so os vidros */
+  5: [[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z],
+  6: [[1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], Z]
 };
-DIRT[6].swirls = true; /* fase dos micro-riscos: defeito bem visivel a cada etapa */
-DIRT[7].dusty = true; /* fase 7: poeira na pintura e plastico desbotado */
-DIRT[3].ironWheels = true; /* fase 3: a contaminacao ferrosa fica nas rodas (Izer so la) */
-DIRT[4].onlyWheels = true; /* fase das rodas: o carro ja esta lavado */
+DIRT[5].swirls = true; /* fase dos micro-riscos: defeito bem visivel a cada etapa */
+DIRT[6].dusty = true; /* fase 6: poeira na pintura e plastico desbotado */
+DIRT[2].ironWheels = true; /* fase 2: a contaminacao ferrosa fica nas rodas (Izer so la) */
+DIRT[3].onlyWheels = true; /* fase das rodas: o carro ja esta lavado */
 const BLUE = '#111e6c'; /* Royal da Vonixx em todos os carros */
-const PAINT = { 1: BLUE, 2: BLUE, 3: BLUE, 4: BLUE, 5: BLUE, 6: BLUE, 7: BLUE };
-const VIEW = { 4: 'side', 5: 'front' };
+const PAINT = { 1: BLUE, 2: BLUE, 3: BLUE, 4: BLUE, 5: BLUE, 6: BLUE };
+const VIEW = { 3: 'side', 4: 'front' };
 /* diagnostico mostrado na garagem: pintura, rodas, vidros, interior, motor (0-100) */
-const DIAG = { 1: [45, 55, 30, 0, 0], 2: [95, 80, 60, 0, 0], 3: [85, 30, 10, 0, 0], 4: [0, 95, 0, 0, 0], 5: [0, 0, 90, 0, 0], 6: [80, 0, 0, 0, 0], 7: [40, 60, 0, 0, 0], 8: [0, 0, 0, 85, 0], 9: [0, 0, 0, 90, 0], 10: [0, 0, 0, 70, 0], 11: [0, 0, 0, 0, 95] };
+const DIAG = { 1: [45, 55, 30, 0, 0], 2: [95, 80, 60, 0, 0], 3: [0, 95, 0, 0, 0], 4: [0, 0, 90, 0, 0], 5: [80, 0, 0, 0, 0], 6: [40, 60, 0, 0, 0], 7: [0, 0, 0, 85, 0], 8: [0, 0, 0, 0, 90], 9: [0, 0, 0, 90, 0], 10: [0, 0, 0, 70, 0], 11: [0, 0, 0, 0, 95] };
 const TIERS = ['B', 'A', 'A+', 'S', 'S+'];
-const tierOf = id => TIERS[{ 1: 0, 2: 1, 3: 2, 4: 2, 5: 1, 6: 4, 7: 2, 8: 2, 9: 2, 10: 3, 11: 3 }[id] ?? 1];
+const tierOf = id => TIERS[{ 1: 0, 2: 2, 3: 2, 4: 1, 5: 4, 6: 2, 7: 2, 8: 3, 9: 2, 10: 3, 11: 3 }[id] ?? 1];
 
 /* equipamentos (nao sao produtos a venda) */
 const TOOLS = {
@@ -49,7 +49,7 @@ const TOOLS = {
   't-microfibra': { id: 't-microfibra', name: 'Microfibra', kind: 'Acessório', img: 'img/microfibra.webp', about: 'Remove o produto e a sujeira solta.', how: [] }
 };
 /* produtos sem equivalente no motor 3D usam um parecido */
-const SIMMAP = { 't-luva': 'luva', 't-soprador': 'towel', rexer: 'shiny', 'sinergy-wheel': 'sinergy', focus: 'glazy', 'v-cut': 'vpolish', revelax: 'vpolish', 'v-paint': 'v80' };
+const SIMMAP = { 't-luva': 'luva', 't-soprador': 'towel', rexer: 'shiny', 'sinergy-wheel': 'sinergy', focus: 'glazy', 'v-cut': 'vpolish', revelax: 'vpolish', 'v-paint': 'v80', sintra: 'restaurax' };
 const FOAMY = new Set(['foam', 'glove', 'brush']);
 /* tambem pedem enxague: o que reage ou ativa com a agua */
 const RINSE = new Set(['izer', 'strike', 'hydrox', 'hydroxfast']);
@@ -84,7 +84,7 @@ const bench = id => benches[id] || (benches[id] = new Bench(document.getElementB
 /* interior em 3D (dentro da Ram); o motor continua em foto. Limpezas pesadas usam a Ram */
 const inCab = model => !!arena && !!CABIN[model];
 const surface = (id, model) => inCab(model) ? arena.cabin : bench(id);
-const HEAVY = { 2: 'ram', 3: 'ram' };
+const HEAVY = { 2: 'ram' };
 const carFor = p => HEAVY[p.id] || myCar();
 /* colecao: cada uma das primeiras fases vencidas poe um carro na garagem (fase -> carro) */
 const REWARD = { 1: 'corvette', 2: 'ram', 3: 'mclaren', 4: 'ferrari', 5: 'temerario', 11: 'biz' };
@@ -131,6 +131,27 @@ function bumpStreak() {
   if (S.streak.last === t) return;
   S.streak = { last: t, count: S.streak.last === y ? S.streak.count + 1 : 1 }; save();
 }
+
+/* ---------- estatisticas para a Vonixx (so quando existe o servidor PHP; sem ele tudo fica no navegador) ---------- */
+var SYNC = { on: false, sid: Math.random().toString(36).slice(2, 12) + Date.now().toString(36), secs: 0, t: Date.now(), vid: '', pending: null, timer: 0 };
+function uid() { return (crypto.randomUUID ? crypto.randomUUID() : 'x' + Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 40); }
+try { SYNC.vid = localStorage.getItem('vx.vid') || ''; if (!SYNC.vid) { SYNC.vid = uid(); localStorage.setItem('vx.vid', SYNC.vid); } } catch (e) { SYNC.vid = SYNC.vid || uid(); }
+function syncTick() { const n = Date.now(); if (!document.hidden) SYNC.secs += Math.min(10, (n - SYNC.t) / 1000); SYNC.t = n; }
+function sync(play) {
+  if (!SYNC.on) return;
+  syncTick();
+  const pl = S.player, body = { sid: SYNC.sid, vid: SYNC.vid, secs: Math.round(SYNC.secs), dev: matchMedia('(pointer:coarse)').matches ? 'm' : 'd' };
+  if (pl) {
+    if (!pl.id) { pl.id = uid(); save(); }
+    body.player = { id: pl.id, name: pl.name, nick: pl.nick, avatar: pl.avatar, xp: S.xp, streak: S.streak.count, medals: Object.keys(S.medals).length, phases: Object.fromEntries(Object.entries(S.progress).filter(([, v]) => v.done).map(([k, v]) => [k, v.stars || 1])) };
+  }
+  if (play) body.play = play;
+  try { fetch(API + '?r=ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).then(r => { if (r.status === 404 || r.status === 405) SYNC.on = false; }).catch(() => { }); } catch (e) { }
+}
+setInterval(() => { syncTick(); }, 5000);
+setInterval(() => { if (!document.hidden) sync(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) sync(); });
+addEventListener('pagehide', () => sync());
 
 /* ---------- conteudo ---------- */
 async function loadContent() {
@@ -261,7 +282,7 @@ function buildSignup() {
     e.preventDefault(); const f = new FormData(e.target);
     const name = String(f.get('name')).trim(), nick = String(f.get('nick')).trim(); if (!name || !nick) return;
     if (document.activeElement) document.activeElement.blur();
-    S.player = { name, nick, avatar: av }; save(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
+    S.player = { name, nick, avatar: av, id: uid() }; save(); sync(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
   };
 }
 
@@ -328,7 +349,7 @@ const unlocked = i => i === 0 || !!S.progress[C.phases[i - 1].id]?.done;
 const currentIndex = () => { const i = C.phases.findIndex((p, k) => unlocked(k) && !S.progress[p.id]?.done); return i < 0 ? 0 : i; };
 const isCar = p => p.mode === '3d';
 function cardImg(p) {
-  if (!isCar(p)) return 'img/' + p.model + '.webp';
+  if (!isCar(p)) return 'img/' + imgKey(p.model) + '.webp';
   if (!arena) return 'img/splash-h.webp?v=25';
   const done = !!S.progress[p.id]?.done, key = p.id + (done ? 'c' : '');
   return thumbs[key] || (thumbs[key] = arena.thumb(done ? CLEAN : DIRT[p.id], PAINT[p.id]));
@@ -431,7 +452,7 @@ function renderLesson(dir = 1) {
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 async function startChallenge() {
   const p = run.phase; if (p._o) p.steps = p._o.slice(); else p._o = p.steps.slice(); /* ordem original (passos livres podem trocar de lugar) */
-  run.step = 0; run.errors = 0; run.hearts = 5; run.xp = 0; run.busy = false; run.ended = false; run.rinse = false; run.glove = false;
+  run.step = 0; run.errors = 0; run.hearts = 5; run.xp = 0; run.busy = false; run.ended = false; run.rinse = false; run.glove = false; run.t0 = Date.now(); sync({ phase: p.id, kind: 'start' });
   run.mode = isCar(p) && arena ? '3d' : 'bench';
   const stepIds = p.steps.map(s => s.p), decoys = p.wrong.map(w => w.p).filter(id => TOOLS[id] || (P[id] && P[id].active !== 0)).filter(id => !stepIds.includes(id));
   const alts = p.steps.flatMap(s => s.alt || []);
@@ -452,7 +473,7 @@ function renderPlay() {
   $('#s-play .shelf-wrap').classList.toggle('busy', run.busy);
   $('#plHint').innerHTML = run.busy ? `<b>${esc(run.doing || 'Aplicando')}</b> aguarde…` : run.rinse ? '<b>Enxágue!</b> Toque na Lavadora para tirar o produto.' : run.glove ? '<b>Agora a luva!</b> Pegue a luva de microfibra para esfregar o produto, de cima para baixo.' : run.ended ? '<b>Lavagem concluída.</b> Agora o mini-quiz.' : next ? `<b>Passo ${run.step + 1}/${p.steps.length}</b> Qual vem agora?` : '';
   const item = (id, extra = '') => {
-    const pr = prod(id), k = p.steps.findIndex(s => s.p === id), used = (k >= 0 && k < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id));
+    const pr = prod(id), k = p.steps.map(s => s.p).lastIndexOf(id), used = (k >= 0 && k < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id));
     return `<div class="item${used ? ' used' : ''}${extra}" role="button" tabindex="0" data-id="${esc(id)}" aria-label="${esc(pr.name)}"><span class="ip">${pic(pr)}</span><b>${esc(pr.name)}</b><small>${esc(pr.kind)}</small>${id === '__jet' ? '' : `<button class="info" data-info="${esc(id)}" aria-label="Ver ficha de ${esc(pr.name)}">i</button>`}</div>`;
   };
   $('#shelf').innerHTML = (run.mode === '3d' ? item('__jet', ' tool' + (run.rinse ? ' need' : '')) : '') + run.shelf.map(id => item(id, run.glove && id === 't-luva' ? ' need' : '')).join('');
@@ -462,8 +483,8 @@ function choose(id) {
   if (id === '__jet') return rinse();
   if (run.rinse) { toast('Antes de seguir, enxágue com a Lavadora.', 2600); const j = $('#shelf .item.tool'); if (j) { j.classList.remove('shake'); void j.offsetWidth; j.classList.add('shake'); $('#shelf').scrollTo({ left: 0, behavior: 'smooth' }); } return; }
   const p = run.phase, st = p.steps[run.step], idx = p.steps.findIndex(s => s.p === id), pr = prod(id);
-  if ((idx >= 0 && idx < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id))) { toast('Você já usou ' + pr.name + ' nesta fase.', 2000); return; }
   if (id === st.p || (st.alt || []).includes(id)) return correct(st, pr);
+  if ((idx >= 0 && idx < run.step) || p.steps.some((s, i) => i < run.step && (s.alt || []).includes(id))) { toast('Você já usou ' + pr.name + ' nesta fase.', 2000); return; }
   /* passo livre (ex.: Strike ou Izer, Delet no pneu seco): pode vir antes, desde que so passe por cima de outros livres */
   const ix = p.steps.findIndex((s, i) => i > run.step && (s.p === id || (s.alt || []).includes(id)));
   if (ix > run.step && p.steps.slice(run.step, ix).every(s => s.free)) { const [mv] = p.steps.splice(ix, 1); p.steps.splice(run.step, 0, mv); renderPlay(); return correct(mv, pr); }
@@ -490,7 +511,7 @@ async function correct(st, pr) {
     if (run !== r) return;
     /* produto de lavagem seguido da luva: o enxague so vem depois de esfregar com a luva */
     const nx = r.phase.steps[r.step]; r.glove = !last && !!nx && nx.p === 't-luva';
-    r.rinse = (needsRinse(sm || '') && !r.glove) || st.auto === 'jet';
+    r.rinse = (needsRinse(sm || '') && !r.glove && !st.norinse) || st.auto === 'jet';
     if (last) arena.clean();
   } else {
     /* interior em 3D: se a camera por algum motivo nao esta dentro do carro, volta para dentro antes de aplicar */
@@ -541,7 +562,7 @@ function finish() {
   S.progress[p.id] = { done: true, stars: Math.max(old.stars || 0, st), quizPerfect: !!(old.quizPerfect || perfect), plays: (old.plays || 0) + 1 };
   S.xp += run.xp; const newM = []; bumpStreak();
   for (const m of MEDALS) if (!S.medals[m.id] && m.ok(S, C)) { S.medals[m.id] = Date.now(); newM.push(m); }
-  save(); renderResult(st, bonus, newM);
+  save(); sync({ phase: p.id, kind: 'done', stars: st, errors: run.errors, secs: Math.round((Date.now() - (run.t0 || Date.now())) / 1000), quiz: run.quizOk }); renderResult(st, bonus, newM);
 }
 function renderResult(st, bonus, newM) {
   if (st >= 2 || newM.length) setTimeout(confetti, 250);
@@ -604,7 +625,7 @@ async function labApply(id) {
     arena.show({ dirt: DIRT[s.car], paint: PAINT[s.car], view: s.view });
     const wash = id === 'v-floc' || id === 'v-mol' || id === 'toalha-maxx';
     const where = s.id === 'vidro' ? 'glass' : s.id === 'rodas' ? (id === 'delet' || id === 'rexer' ? 'wheels' : 'rims') : wash ? 'wash' : 'paint';
-    await applyCar(simOf(id), id, s.id === 'rodas' ? 4 : 0, true, where);
+    await applyCar(simOf(id), id, s.id === 'rodas' ? 3 : 0, true, where);
   }
   if (lab === mine) toast('Aplicação concluída: ' + prod(id).name + '!', 2600, 'ok');
 }
@@ -700,6 +721,10 @@ document.addEventListener('wheel', e => {
     splashRaf = requestAnimationFrame(tick);
   })();
   try { C = await loadContent(); } catch (e) { el.remove(); document.body.insertAdjacentHTML('beforeend', '<p class="fatal">Não foi possível carregar o conteúdo do jogo.</p>'); return; }
+  if (!C.offline) { /* ha servidor: o jogo manda acessos, tempo e progresso para o painel da Vonixx */
+    SYNC.on = true; const lg = $('#signup .legal'); if (lg) lg.innerHTML = 'Seu nome, apelido e progresso são enviados à <b>Vonixx</b> para o ranking e as estatísticas do jogo.';
+    sync();
+  }
   P = Object.fromEntries(C.products.map(p => [p.id, p]));
   try {
     const a = new Arena(); await a.init(k => { loaded = k; }, myCar()); a.region = region; arena = a;

@@ -38,9 +38,10 @@ const AREA = {
   leather: [[230, 0], [462, 0], [465, 90], [560, 140], [700, 350], [720, 420], [690, 540], [900, 500], [1000, 510], [1060, 590], [1040, 700], [860, 790], [740, 825], [440, 700], [385, 660], [270, 560], [180, 330], [165, 130], [225, 90]],
   fabric: [[245, 0], [510, 0], [505, 35], [560, 45], [660, 180], [780, 390], [760, 520], [900, 495], [990, 520], [1040, 590], [1030, 660], [940, 740], [790, 825], [560, 825], [350, 700], [345, 660], [290, 590], [170, 240], [160, 60], [240, 30]],
   dash: [[0, 250], [580, 150], [600, 110], [950, 90], [975, 130], [880, 250], [840, 330], [830, 500], [860, 620], [600, 640], [520, 700], [470, 825], [0, 825]],
+  engine3: [[40, 40], [1060, 50], [1095, 300], [1095, 760], [1000, 825], [100, 825], [5, 720], [5, 120]],
   engine: [[40, 40], [1060, 50], [1095, 300], [1095, 760], [1000, 825], [100, 825], [5, 720], [5, 120]]
 };
-const WHERE = { leather: 'no couro do banco', fabric: 'no tecido do banco', dash: 'no painel e nos plásticos', engine: 'no cofre do motor' };
+const WHERE = { leather: 'no couro do banco', fabric: 'no tecido do banco', dash: 'no painel e nos plásticos', engine: 'no cofre do motor', engine3: 'no cofre do motor' };
 
 /* o jogador esfrega a foto: `from` e o estado atual e `to` o estado com o produto. Devolve { done: Promise, cancel } */
 export function photoManual(cv, key, from, to, name, hud) {

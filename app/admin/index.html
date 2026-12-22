@@ -2,25 +2,25 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Painel · Garagem Vonixx</title>
 <style>
-@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-Regular.otf);font-weight:400}@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-Bold.otf);font-weight:700}
+@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-Regular.otf);font-weight:400}@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-Medium.otf);font-weight:500}@font-face{font-family:GS;src:url(../../assets/fonts/GeneralSans-SemiBold.otf);font-weight:600}
 :root{--navy:#002e5d;--blue:#0367bf;--led:#2864ff;--bg:#f2f6fc;--line:#d9e2f0;--mut:#5d6f8c;--ok:#12936a;--bad:#d9382b}
 *{box-sizing:border-box}body{margin:0;font:400 15px/1.45 GS,system-ui,sans-serif;background:var(--bg);color:#10213d}
 h1,h2,h3{margin:0}button{font:inherit;cursor:pointer}
 header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:12px 20px;position:sticky;top:0;z-index:5}header b{font-size:1.1rem}header nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
-.tab{background:none;border:0;color:#bcd2f5;padding:8px 14px;border-radius:999px;font-weight:700}.tab.on{background:#fff;color:var(--navy)}
+.tab{background:none;border:0;color:#bcd2f5;padding:8px 14px;border-radius:999px;font-weight:500}.tab.on{background:#fff;color:var(--navy)}
 .lnk{background:none;border:1px solid #5a7fb5;color:#fff;border-radius:999px;padding:6px 14px}
 main{max-width:1000px;margin:0 auto;padding:20px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
-.btn{background:var(--led);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700}.btn.sec{background:#e6edf9;color:var(--navy)}.btn.del{background:#fdeceb;color:var(--bad)}.btn.sm{padding:6px 12px;font-size:.85rem}
-label{display:block;font-size:.82rem;color:var(--mut);font-weight:700;margin-bottom:10px}
+.btn{background:var(--led);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:500}.btn.sec{background:#e6edf9;color:var(--navy)}.btn.del{background:#fdeceb;color:var(--bad)}.btn.sm{padding:6px 12px;font-size:.85rem}
+label{display:block;font-size:.82rem;color:var(--mut);font-weight:500;margin-bottom:10px}
 input[type=text],input[type=url],input[type=password],textarea,select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#10213d}
 textarea{min-height:70px;resize:vertical}input:focus,textarea:focus{outline:none;border-color:var(--led)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 .plist{display:grid;gap:8px}.pi{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.pi img,.pi .mono{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#eef3fb;flex:none}.mono{display:grid;place-items:center;font-weight:700;color:var(--navy)}
-.pi.off{opacity:.55}.pi small{color:var(--mut)}.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#e6edf9;color:var(--navy)}.tag.ok{background:#dcf5ec;color:var(--ok)}.tag.no{background:#fdeceb;color:var(--bad)}
-.login{max-width:380px;margin:12vh auto}.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.pi img,.pi .mono{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#eef3fb;flex:none}.mono{display:grid;place-items:center;font-weight:500;color:var(--navy)}
+.pi.off{opacity:.55}.pi small{color:var(--mut)}.tag{font-size:.72rem;font-weight:500;padding:2px 8px;border-radius:999px;background:#e6edf9;color:var(--navy)}.tag.ok{background:#dcf5ec;color:var(--ok)}.tag.no{background:#fdeceb;color:var(--bad)}
+.login{max-width:380px;margin:12vh auto}.err{color:var(--bad);font-weight:500;min-height:1.4em}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}.kpi b{display:block;font-size:2rem;color:var(--blue)}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{font-size:.78rem;color:var(--mut);text-transform:uppercase}td.n{text-align:right}
 .bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px}.bars i{flex:1;background:var(--led);border-radius:3px 3px 0 0;min-height:2px}
@@ -29,12 +29,77 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10213d;color:#fff;padding:10px 20px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:20}#toast.on{opacity:1}#toast.bad{background:var(--bad)}
 .steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .hint{font-size:.82rem;color:var(--mut)}
+
+/* ===== visual novo ===== */
+:root{--ink:#0b1730;--card:#fff;--soft:#eef3fb;--shadow:0 18px 50px -24px rgba(16,40,90,.35),0 2px 6px rgba(16,40,90,.05)}
+body{background:#eef2f9;color:var(--ink);min-height:100vh;position:relative}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 78% 8%,rgba(60,140,255,.30),transparent 70%),radial-gradient(55% 55% at 92% 30%,rgba(20,70,220,.24),transparent 70%),radial-gradient(50% 50% at 8% 0%,rgba(120,170,255,.28),transparent 70%),linear-gradient(#f4f7fc,#e9eff9)}
+header{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);color:var(--ink);border-bottom:1px solid rgba(16,40,90,.08);padding:12px 28px}
+header b{font-size:1.05rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}header b:before{content:"";width:30px;height:30px;border-radius:10px;background:var(--ink) url(../../assets/brand/logo-vonixx.svg) center/70% no-repeat;filter:none}
+header nav{justify-content:center}
+.tab{color:#5d6f8c;padding:8px 16px}.tab:hover{color:var(--ink)}.tab.on{background:var(--ink);color:#fff}
+.lnk{color:var(--ink);border-color:rgba(16,40,90,.2)}
+main{max-width:1240px;padding:30px 28px 60px}
+.card{border-radius:28px;border:0;box-shadow:var(--shadow);padding:24px}
+.pi{border-radius:18px;border:0;box-shadow:var(--shadow)}
+h1.ttl{font-size:2.3rem;letter-spacing:-.035em;line-height:1.05;font-weight:500}
+.sub{color:var(--mut);margin:6px 0 22px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c3,.c4{grid-column:span 6}.c5,.c6,.c7,.c8{grid-column:span 12}}@media(max-width:600px){.c3,.c4{grid-column:span 12}}
+.k{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:22px 24px;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.k .lb{font-size:.9rem;color:#4b5d7a;display:flex;align-items:center;gap:8px}.k .lb i{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:.9rem}
+.k .nm{font-size:3rem;font-weight:400;letter-spacing:-.045em;line-height:1}.k .nm small{font-size:1.1rem;color:#7a8aa6;font-weight:400;letter-spacing:0;margin-left:4px}
+.k .ft{font-size:.82rem;color:#6a7b97;margin-top:6px}
+.k.hot{background:linear-gradient(135deg,#4f8dff 0%,#2864ff 45%,#0b2a9c 120%);color:#fff}.k.hot .lb,.k.hot .ft{color:rgba(255,255,255,.88)}.k.hot .lb i{background:rgba(255,255,255,.25)}
+.k.dark{background:#0a1b4d;color:#fff}.k.dark .lb,.k.dark .ft{color:#9fb0cf}.k.dark .lb i{background:#16307a}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--led) calc(var(--p)*1%),#e3eaf6 0);display:grid;place-items:center;position:absolute;right:20px;top:20px}.ring:after{content:attr(data-t);width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:500;font-size:.9rem}
+.k.dark .ring{background:conic-gradient(#6fa2ff calc(var(--p)*1%),#1d3a8a 0)}.k.dark .ring:after{background:#0a1b4d}
+.panel-dark{background:#0a1b4d;color:#e9efff;border-radius:28px;padding:26px;box-shadow:var(--shadow)}
+.panel-dark h3{font-size:1.1rem;font-weight:500}.panel-dark .hint{color:#8ea0c2}
+.chart{display:flex;align-items:flex-end;gap:5px;height:190px;margin-top:20px;position:relative}
+.chart .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.chart .b i{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(#7fb0ff,#2864ff);min-height:3px}
+.chart .b u{position:absolute;bottom:0;width:100%;background:rgba(255,255,255,.28);border-radius:8px 8px 3px 3px;text-decoration:none}
+.chart .b:hover i{filter:brightness(1.2)}.chart .b em{position:absolute;bottom:100%;font-style:normal;font-size:.7rem;color:#fff;background:#1b2640;padding:3px 7px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;margin-bottom:6px;z-index:3}.chart .b:hover em{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:.72rem;color:#8ea0c2;margin-top:8px}
+.legend{display:flex;gap:16px;font-size:.78rem;color:#8ea0c2;margin-top:6px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#5b94ff}.legend span+span:before{background:rgba(255,255,255,.4)}
+.fun{display:grid;gap:12px;margin-top:16px}.fr{display:grid;grid-template-columns:30px 1fr 150px;gap:12px;align-items:center}
+.fr .n{width:30px;height:30px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:500;font-size:.85rem}
+.fr .t{font-size:.9rem;font-weight:500}.fr .t small{display:block;font-weight:400;color:var(--mut);font-size:.75rem}
+.bar{height:10px;border-radius:99px;background:#e3eaf6;overflow:hidden;margin-top:6px;position:relative}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2864ff,#6f9bff)}.bar u{position:absolute;inset:0 auto 0 0;background:#c9d8f5;border-radius:99px;text-decoration:none}
+.fr .v{text-align:right;font-size:.82rem;color:#4b5d7a}.fr .v b{font-size:1.05rem;color:var(--ink)}
+.kpilist{display:grid;gap:0}.kl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:13px 0;border-bottom:1px solid #e6edf8}.kl:last-child{border:0}
+.kl b{font-size:.95rem}.kl span{font-size:.8rem;color:var(--mut);grid-column:1}.kl strong{font-size:1.25rem;grid-row:1/3;grid-column:2;align-self:center;letter-spacing:-.02em}
+.split{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:12px 0 8px;background:#e3eaf6}.split i{background:var(--led)}.split i+i{background:#9ec0ff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.tools input,.tools select{margin:0;width:auto;min-width:200px;border-radius:99px;border:0;box-shadow:var(--shadow);padding:11px 18px}
+table.pl{border-collapse:separate;border-spacing:0 8px}table.pl th{border:0;padding:0 14px}table.pl td{background:#fff;border:0;padding:12px 14px}table.pl td:first-child{border-radius:18px 0 0 18px}table.pl td:last-child{border-radius:0 18px 18px 0}
+table.pl tbody tr{filter:drop-shadow(0 6px 14px rgba(16,40,90,.07))}
+.pw{display:flex;align-items:center;gap:12px}.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:500;flex:none}.av.big{width:64px;height:64px;font-size:1.5rem}
+.pw small{display:block;color:var(--mut)}
+.dots{display:flex;gap:3px;flex-wrap:wrap;max-width:190px}.dots i{width:14px;height:14px;border-radius:5px;background:#e3eaf6}.dots i.on{background:#7fa8ff}.dots i.s3{background:#0b2a9c}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px;align-items:end;margin-bottom:18px}
+.pod .p{background:#fff;border-radius:28px;box-shadow:var(--shadow);text-align:center;padding:22px 14px}.pod .p:nth-child(2){padding-top:34px;padding-bottom:34px;background:linear-gradient(160deg,#fff,#e8f0ff)}
+.pod .p .av{margin:0 auto 10px}.pod .pos{font-weight:500;color:var(--led);font-size:.9rem}.pod .nick{font-weight:500;font-size:1.1rem;margin:2px 0}.pod .xp{font-size:1.8rem;font-weight:500;letter-spacing:-.03em}.pod small{color:var(--mut)}
+@media(max-width:700px){.pod{grid-template-columns:1fr}}
+.rk{display:grid;grid-template-columns:36px 1fr auto auto;gap:14px;align-items:center;padding:12px 16px;background:#fff;border-radius:18px;margin-bottom:8px;box-shadow:0 6px 14px rgba(16,40,90,.06)}.rk .pos{font-weight:500;color:#7a8aa6;text-align:center}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);font-size:.78rem;font-weight:500}
+.empty{text-align:center;padding:50px 20px;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:1.2rem;margin-bottom:6px}
+.btn{border-radius:99px}
+
+/* ===== tipografia leve + azul ===== */
+b,strong,th,h2,h3{font-weight:500}
+.tab,.btn,.lnk{font-weight:500}.tab.on{font-weight:500}
+.k .nm,.pod .xp,.nm{font-weight:400!important}
+.panel-dark h3,.card h3{font-weight:500;letter-spacing:-.01em}
+.kl b,.fr .t,.pw b,.pod .nick{font-weight:500}
+.ring:after{font-weight:500}
 </style></head><body>
 <div id="root"></div><div id="toast"></div>
 <script>
 const API='../api/index.php',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let csrf='',tab='stats',D={products:[],clicks:{},phases:[]},tT=0;
+let csrf='',tab='over',D={products:[],clicks:{},phases:[]},tT=0;
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tT);tT=setTimeout(()=>t.className='',2800)}
 async function api(r,body,raw){
   const o={method:body?'POST':'GET',headers:{}};
@@ -52,11 +117,76 @@ function loginView(msg=''){
 }
 async function load(){const [p,f]=await Promise.all([api('products'),api('phases')]);D.products=p.products.map(x=>({...x,imgUrl:x.imgUrl?'../'+x.imgUrl:null}));D.clicks=p.clicks;D.phases=f.phases}
 async function boot(){await load();shell()}
-function shell(){
-  $('#root').innerHTML=`<header><b>Garagem Vonixx · Painel</b><nav>${[['stats','Cliques'],['products','Produtos'],['phases','Fases e quiz'],['help','Treinamento'],['account','Conta']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-t="${k}">${n}</button>`).join('')}</nav><button class="lnk" id="out">Sair</button></header><main id="main"></main>`;
+function shell(){PL=null;
+  $('#root').innerHTML=`<header><b>Garagem Vonixx · Painel</b><nav>${[['over','Visão geral'],['players','Jogadores'],['rank','Ranking'],['stats','Cliques'],['products','Produtos'],['phases','Fases e quiz'],['help','Treinamento'],['account','Conta']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-t="${k}">${n}</button>`).join('')}</nav><button class="lnk" id="out">Sair</button></header><main id="main"></main>`;
   $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
   $('#out').onclick=async()=>{await api('logout',{}).catch(()=>{});csrf='';loginView()};
-  ({stats:viewStats,products:viewProducts,phases:viewPhases,help:viewHelp,account:viewAccount})[tab]();
+  ({over:viewOver,players:viewPlayers,rank:viewRank,stats:viewStats,products:viewProducts,phases:viewPhases,help:viewHelp,account:viewAccount})[tab]();
+}
+
+/* ---- visão geral, jogadores e ranking ---- */
+const AVC=['#2864ff','#e0332c','#0aa6c8','#7a4dff','#e5a712','#1fa37a','#d94da0','#5b6472'];
+const av=(n,big)=>`<span class="av${big?' big':''}" style="background:${AVC[(n.avatar||0)%AVC.length]}">${esc((n.nick||n.name||'?').trim().charAt(0).toUpperCase())}</span>`;
+const fmtT=s=>{s=Math.round(s||0);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min'+(s%60?' '+String(s%60).padStart(2,'0')+' s':'');return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const ago=t=>{if(!t)return '—';const d=Date.now()/1e3-t;if(d<90)return 'agora';if(d<3600)return Math.round(d/60)+' min';if(d<86400)return Math.round(d/3600)+' h';return Math.round(d/86400)+' d'};
+const dkey=i=>{const d=new Date(Date.now()-i*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const noData=()=>`<div class="card empty"><b>Ainda não há jogadores</b>Os dados aparecem aqui assim que as pessoas abrirem o jogo hospedado junto com este painel.<br>Se o jogo está em outro endereço (sem PHP), ele não envia estatísticas.</div>`;
+async function viewOver(){
+  $('#main').innerHTML='<p class="hint">Carregando…</p>';
+  const o=await api('overview'),days=[];for(let i=29;i>=0;i--){const k=dkey(i);days.push([k,o.days[k]||{v:0,u:0}])}
+  const mx=Math.max(1,...days.map(d=>d[1].v)),dev=o.mobile+o.desktop,ring=(p,t)=>`<div class="ring" style="--p:${p}" data-t="${t}"></div>`;
+  $('#main').innerHTML=`<h1 class="ttl">Visão geral</h1><p class="sub">Como o jogo está indo: acessos, quem joga, quem termina e quanto tempo fica.</p>
+  <div class="bento">
+   <div class="k hot c4"><div class="lb"><i>◎</i>Acessos (30 dias)</div><div><div class="nm">${o.visits30}</div><div class="ft">${o.visitors30} visitantes únicos · ${o.visits7} nos últimos 7 dias · ${o.visits} no total</div></div></div>
+   <div class="k c4"><div class="lb"><i>☺</i>Cadastros</div>${ring(pc(o.players,o.visitors),pc(o.players,o.visitors)+'%')}<div><div class="nm">${o.players}</div><div class="ft">${o.new7} novos em 7 dias · ${pc(o.players,o.visitors)}% dos visitantes se cadastram</div></div></div>
+   <div class="k dark c4"><div class="lb"><i>⏱</i>Tempo médio por acesso</div><div><div class="nm" style="font-size:2.5rem">${fmtT(o.avgSession)}</div><div class="ft">Por jogador, no total: ${fmtT(o.avgPlayer)}</div></div></div>
+   <div class="k c3"><div class="lb"><i>⚑</i>Finalizaram o jogo</div>${ring(pc(o.finished,o.players),pc(o.finished,o.players)+'%')}<div><div class="nm">${o.finished}<small>/ ${o.players}</small></div><div class="ft">Concluíram as ${o.phases} fases</div></div></div>
+   <div class="k c3"><div class="lb"><i>★</i>Concluíram a 1ª fase</div>${ring(pc(o.first,o.players),pc(o.first,o.players)+'%')}<div><div class="nm">${o.first}<small>/ ${o.players}</small></div><div class="ft">Média de ${o.avgDone} fases por jogador</div></div></div>
+   <div class="k c3"><div class="lb"><i>⟳</i>Voltaram em outro dia</div>${ring(pc(o.returning,o.players),pc(o.returning,o.players)+'%')}<div><div class="nm">${o.returning}</div><div class="ft">${o.active7} jogadores ativos nos últimos 7 dias</div></div></div>
+   <div class="k c3"><div class="lb"><i>🛒</i>Cliques em "Compre agora"</div><div><div class="nm">${o.clicks}</div><div class="ft">${o.clicks30} em 30 dias · ${o.visits?(o.clicks/o.visits*100).toFixed(1):0} a cada 100 acessos</div></div></div>
+   <div class="panel-dark c8"><h3>Acessos por dia</h3><p class="hint">Últimos 30 dias · barra azul = acessos, barra clara = visitantes únicos</p>
+     <div class="chart">${days.map(([k,d])=>`<div class="b"><em>${k.slice(8)}/${k.slice(5,7)}: ${d.v} acessos · ${d.u} únicos</em><i style="height:${d.v/mx*100}%"></i><u style="height:${d.u/mx*100}%"></u></div>`).join('')}</div>
+     <div class="axis"><span>${days[0][0].slice(8)}/${days[0][0].slice(5,7)}</span><span>hoje</span></div><div class="legend"><span>Acessos</span><span>Visitantes únicos</span></div></div>
+   <div class="card c4"><h3>Dispositivos</h3><div class="split"><i style="width:${pc(o.mobile,dev)}%"></i><i style="width:${pc(o.desktop,dev)}%"></i></div>
+     <p class="hint"><b style="color:#2864ff">●</b> Celular ${pc(o.mobile,dev)}% (${o.mobile}) &nbsp; <b style="color:#9ec0ff">●</b> Computador ${pc(o.desktop,dev)}% (${o.desktop})</p><br>
+     <h3>Nota média</h3><p class="nm" style="font-size:2.2rem;font-weight:500;margin:6px 0">${o.avgStars||'—'} <small style="font-size:1rem;color:#7a8aa6;font-weight:400">de 3 estrelas</small></p><p class="hint">Média de estrelas das fases concluídas.</p></div>
+   <div class="card c7"><h3>Funil por fase</h3><p class="hint">Quantos jogadores começaram e quantos terminaram cada fase.</p><div class="fun">${o.funnel.map(f=>`<div class="fr"><span class="n">${f.id}</span><div class="t">${esc(f.title)}<small>${f.stars?f.stars+' ★ · ':''}${f.done?f.errors+(f.errors==1?' erro':' erros')+' em média · ':''}${f.secs?fmtT(f.secs):'—'}</small><div class="bar"><u style="width:${pc(f.started,Math.max(1,o.players))}%"></u><i style="width:${pc(f.done,Math.max(1,o.players))}%"></i></div></div><div class="v"><b>${f.done}</b> concluíram<br>${f.started} iniciaram · ${pc(f.done,f.started||f.done)}%</div></div>`).join('')}</div></div>
+   <div class="card c5"><h3>Indicadores de sucesso</h3><p class="hint">O que acompanhar para dizer se o jogo está dando certo.</p><div class="kpilist">
+     <div class="kl"><b>Alcance</b><span>Visitantes únicos (pessoas diferentes)</span><strong>${o.visitors}</strong></div>
+     <div class="kl"><b>Cadastro</b><span>Cadastrados ÷ visitantes únicos</span><strong>${pc(o.players,o.visitors)}%</strong></div>
+     <div class="kl"><b>Ativação</b><span>Concluíram a 1ª fase ÷ cadastrados</span><strong>${pc(o.first,o.players)}%</strong></div>
+     <div class="kl"><b>Conclusão</b><span>Finalizaram todas as fases ÷ cadastrados</span><strong>${pc(o.finished,o.players)}%</strong></div>
+     <div class="kl"><b>Engajamento</b><span>Tempo médio por acesso</span><strong>${fmtT(o.avgSession)}</strong></div>
+     <div class="kl"><b>Retenção</b><span>Voltaram em outro dia ÷ cadastrados</span><strong>${pc(o.returning,o.players)}%</strong></div>
+     <div class="kl"><b>Aprendizado</b><span>Estrelas médias nas fases (de 3)</span><strong>${o.avgStars||'—'}</strong></div>
+     <div class="kl"><b>Negócio</b><span>Cliques em "Compre agora" a cada 100 acessos</span><strong>${o.visits?(o.clicks/o.visits*100).toFixed(1):0}</strong></div></div></div>
+  </div>`;
+}
+let PL=null,plSort='xp',plQ='';
+async function viewPlayers(){
+  if(!PL)PL=await api('players');
+  const list=PL.players;if(!list.length){$('#main').innerHTML=`<h1 class="ttl">Jogadores</h1>`+noData();return}
+  const so={xp:(a,b)=>b.xp-a.xp,done:(a,b)=>b.done-a.done||b.xp-a.xp,secs:(a,b)=>b.secs-a.secs,last:(a,b)=>b.last-a.last,created:(a,b)=>b.created-a.created};
+  const rows=list.filter(p=>(p.nick+' '+p.name).toLowerCase().includes(plQ.toLowerCase())).sort(so[plSort]);
+  $('#main').innerHTML=`<h1 class="ttl">Jogadores</h1><p class="sub">${list.length} cadastrados · veja em que fase cada um está.</p>
+  <div class="tools"><input type="text" id="q" placeholder="Buscar por nome ou apelido" value="${esc(plQ)}"><select id="so">${[['xp','Mais XP'],['done','Mais fases'],['secs','Mais tempo de jogo'],['last','Atividade recente'],['created','Cadastro recente']].map(([k,n])=>`<option value="${k}"${plSort===k?' selected':''}>${n}</option>`).join('')}</select><button class="btn sec" id="csv">Baixar planilha (CSV)</button></div>
+  <table class="pl"><thead><tr><th>Jogador</th><th>Nível</th><th>Fases (${PL.phases})</th><th>Estrelas</th><th>Tempo</th><th>Visto</th><th></th></tr></thead><tbody>${rows.map(p=>`<tr><td><div class="pw">${av(p)}<div><b>${esc(p.nick)}</b><small>${esc(p.name)} · ${p.dev==='m'?'celular':'computador'}</small></div></div></td><td><b>${p.level}</b><small class="hint"> ${p.xp} XP</small></td><td><div class="dots" title="${p.done} de ${PL.phases} fases">${Array.from({length:PL.phases},(_,i)=>{const s=p.phases[i+1];return `<i class="${s?(s===3?'s3':'on'):''}" title="Fase ${i+1}${s?' · '+s+' ★':''}"></i>`}).join('')}</div><small class="hint">${p.done}/${PL.phases} concluídas</small></td><td>${p.stars} ★</td><td>${fmtT(p.secs)}<small class="hint"> · ${p.visits} acessos</small></td><td>${ago(p.last)}</td><td><button class="btn del sm" data-d="${esc(p.id)}" title="Apagar os dados desta pessoa">Apagar</button></td></tr>`).join('')}</tbody></table>${rows.length?'':'<p class="hint">Ninguém encontrado.</p>'}`;
+  $('#q').oninput=e=>{plQ=e.target.value;const pos=e.target.selectionStart;viewPlayers().then(()=>{const q=$('#q');q.focus();q.setSelectionRange(pos,pos)})};$('#so').onchange=e=>{plSort=e.target.value;viewPlayers()};
+  $('#csv').onclick=()=>{const h=['apelido','nome','nivel','xp','fases_concluidas','estrelas','tempo_s','acessos','dispositivo','ultimo_acesso'];const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t=[h.join(';')].concat(list.map(p=>[p.nick,p.name,p.level,p.xp,p.done,p.stars,p.secs,p.visits,p.dev==='m'?'celular':'computador',p.last?new Date(p.last*1e3).toISOString():''].map(q).join(';'))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='jogadores-garagem-vonixx.csv';a.click()};
+  $$('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar os dados desta pessoa do painel? Isso não pode ser desfeito.'))return;try{await api('player_delete',{id:b.dataset.d});PL=null;toast('Dados apagados.');viewPlayers()}catch(er){toast(er.message,1)}});
+}
+let rkBy='xp';
+async function viewRank(){
+  if(!PL)PL=await api('players');
+  const list=PL.players;if(!list.length){$('#main').innerHTML=`<h1 class="ttl">Ranking</h1>`+noData();return}
+  const key={xp:p=>p.xp,done:p=>p.done*1e6+p.stars*1e3+p.xp,stars:p=>p.stars*1e6+p.xp},lab={xp:p=>p.xp+' XP',done:p=>p.done+' fases',stars:p=>p.stars+' ★'};
+  const top=[...list].sort((a,b)=>key[rkBy](b)-key[rkBy](a)).slice(0,30),pod=[top[1],top[0],top[2]];
+  $('#main').innerHTML=`<h1 class="ttl">Ranking</h1><p class="sub">Os melhores da garagem.</p>
+  <div class="tools"><select id="rb">${[['xp','Por XP'],['done','Por fases concluídas'],['stars','Por estrelas']].map(([k,n])=>`<option value="${k}"${rkBy===k?' selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="pod">${pod.map((p,i)=>p?`<div class="p">${av(p,1)}<div class="pos">${[2,1,3][i]}º lugar</div><div class="nick">${esc(p.nick)}</div><div class="xp">${lab[rkBy](p)}</div><small>Nível ${p.level} · ${p.done}/${PL.phases} fases</small></div>`:'<div></div>').join('')}</div>
+  ${top.slice(3).map((p,i)=>`<div class="rk"><span class="pos">${i+4}</span><div class="pw">${av(p)}<div><b>${esc(p.nick)}</b><small>${esc(p.name)}</small></div></div><span class="pill">${p.done}/${PL.phases} fases</span><b>${lab[rkBy](p)}</b></div>`).join('')}`;
+  $('#rb').onchange=e=>{rkBy=e.target.value;viewRank()};
 }
 /* ---- cliques ---- */
 async function viewStats(){
@@ -119,7 +249,7 @@ function viewHelp(){$('#main').innerHTML=`<h2>Treinamento rápido</h2><br>
 <div class="card"><h3>Cadastrar ou editar produto</h3><p>Aba <b>Produtos</b> → "+ Novo produto" ou "Editar". Preencha nome, foto, descrição, modo de uso e o link de compra. O identificador é único e não muda depois de criado.</p></div>
 <div class="card"><h3>Ativar e desativar</h3><p>Desmarque "Produto ativo" e salve. Ele some do "Compre agora" e da prateleira como opção de erro. Produtos que fazem parte da ordem correta de uma fase continuam aparecendo para a fase não quebrar, mas sem o botão de compra.</p></div>
 <div class="card"><h3>Textos das lições e do quiz</h3><p>Aba <b>Fases e quiz</b>. Você muda títulos, textos, perguntas e alternativas. Marque a bolinha da resposta certa. A ordem dos produtos e o 3D não são editáveis.</p></div>
-<div class="card"><h3>Cliques de compra</h3><p>Aba <b>Cliques</b> mostra total, 7 e 30 dias, por produto e por fase. Não guardamos dados de jogadores no servidor.</p></div>
+<div class="card"><h3>Cliques de compra</h3><p>Aba <b>Cliques</b> mostra total, 7 e 30 dias, por produto e por fase. As abas <b>Visão geral</b>, <b>Jogadores</b> e <b>Ranking</b> usam o que o jogo envia (nome, apelido, avatar, XP, fases e tempo de jogo). Use o botão Apagar se alguém pedir a exclusão dos dados.</p></div>
 <div class="card"><h3>Segurança</h3><p>Troque a senha inicial em <b>Conta</b> e apague o arquivo primeiro-acesso.txt da pasta data.</p></div>`}
 function viewAccount(){$('#main').innerHTML=`<div class="card" style="max-width:420px"><h2>Trocar senha</h2><br><form id="af"><label>Senha atual<input type="password" name="old" autocomplete="current-password" required></label><label>Nova senha (mínimo 10 caracteres)<input type="password" name="new" autocomplete="new-password" minlength="10" required></label><button class="btn">Trocar senha</button></form></div>`;
   $('#af').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('password',{old:f.get('old'),new:f.get('new')});toast('Senha alterada.');e.target.reset()}catch(er){toast(er.message,1)}}}

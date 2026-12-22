@@ -57,16 +57,18 @@ O jogo usa nomes, imagens de embalagem e textos de uso dos produtos, retirados d
 
 | Dado | Onde fica | Finalidade |
 |---|---|---|
-| Nome, apelido e cor do avatar (tela de entrada) | Só no aparelho do jogador (`localStorage`). A tela informa que ficam "só neste navegador" | Personalizar a garagem |
-| Progresso do jogo (fases concluídas, estrelas, veículos) | Só no aparelho do jogador (`localStorage`) | Continuar de onde parou |
+| Nome, apelido e cor do avatar (tela de entrada) | No aparelho do jogador (`localStorage`). **Quando o jogo roda junto com o painel (PHP), também vão para o servidor.** A tela de entrada avisa conforme o caso ("só neste navegador" ou "enviados à Vonixx para o ranking e as estatísticas") | Personalizar a garagem, ranking e estatísticas |
+| Progresso do jogo (fases concluídas, estrelas, XP, medalhas) | No aparelho do jogador. Com painel no ar, também no servidor | Continuar de onde parou; ranking e acompanhamento |
+| Acessos: id aleatório do aparelho e do acesso, tempo ativo, tipo de aparelho (celular ou computador) | Servidor, só com o painel no ar | Medir acessos, tempo médio, retenção e conclusão |
+| Partidas de fase (fase, início, conclusão, estrelas, erros, tempo) | Servidor, só com o painel no ar | Funil por fase |
 | Cliques em produtos (ID do produto, fase, data e hora, hash do IP) | Servidor, quando o painel estiver no ar | Estatística de interesse por produto |
 | Tentativas de login do painel (IP e hora) | Servidor | Segurança contra tentativas de invasão |
 | Usuário e senha criptografada dos administradores | Servidor | Acesso ao painel |
 
-Hoje não há e-mail, telefone nem login de jogador, e os dados do jogador não vão para o servidor. Nome e apelido são livres, e o jogador pode digitar qualquer coisa.
+Não há e-mail, telefone nem login de jogador. Nome e apelido são livres, e o jogador pode digitar qualquer coisa. **Com o painel no ar, o nome, o apelido e o progresso passam a ir para o servidor** (abas Jogadores, Ranking e Visão geral). Não é coletado IP em claro (só hash) nem localização. O painel tem o botão **Apagar** por jogador para atender pedidos de exclusão. **Esse envio ainda precisa de base legal, aviso de privacidade revisado pelo Jurídico, prazo de retenção e regra para menores** (itens abaixo).
 
 **Decisões necessárias**
-1. Nome, apelido e avatar já existem, guardados só no aparelho. Se for para guardar no servidor (ranking, perfil), é preciso definir onde, por quanto tempo e com que finalidade.
+1. Nome, apelido, avatar e progresso agora são enviados ao servidor quando o painel está no ar. É preciso definir onde ficam, por quanto tempo e com que base legal.
 2. Haverá ranking ou perfil público?
 3. Base legal e texto do aviso de privacidade (redação do Jurídico). O desenvolvedor coloca o aviso na tela de entrada.
 4. Menores de idade: o público inclui crianças e adolescentes? Isso muda as exigências da LGPD.

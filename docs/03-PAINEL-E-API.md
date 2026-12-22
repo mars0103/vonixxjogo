@@ -50,6 +50,13 @@ CREATE TABLE clicks(id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT NOT NU
 CREATE INDEX clicks_ts ON clicks(ts); CREATE INDEX clicks_p ON clicks(product_id);
 CREATE TABLE logins(ip TEXT, ts INTEGER, ok INTEGER);
 CREATE TABLE admins(id INTEGER PRIMARY KEY, user TEXT UNIQUE NOT NULL, hash TEXT NOT NULL);
+-- estatísticas dos jogadores (enviadas pelo jogo via ?r=ping)
+CREATE TABLE players(id TEXT PRIMARY KEY, name TEXT, nick TEXT, avatar INTEGER, xp INTEGER, streak INTEGER, medals INTEGER,
+  phases TEXT,                    -- JSON: {"1":3,"2":2} = fase concluída -> estrelas
+  done INTEGER, stars INTEGER, dev TEXT, created INTEGER, last_seen INTEGER);
+CREATE TABLE sessions(sid TEXT PRIMARY KEY, vid TEXT, pid TEXT, dev TEXT, start INTEGER, last INTEGER, secs INTEGER);  -- 1 linha por acesso; secs = tempo ativo
+CREATE TABLE plays(id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT, phase INTEGER, kind TEXT, ts INTEGER, stars INTEGER, errors INTEGER, secs INTEGER, quiz INTEGER);  -- kind: 'start' ou 'done'
+CREATE TABLE hits(ip TEXT, ts INTEGER);   -- limite de requisições do ping
 ```
 
 Notas:
@@ -100,6 +107,14 @@ Corpo: `{"product":"v-floc","phase":3}` (`phase` opcional). Regras:
 
 O jogo chama esta rota (com `keepalive`) quando o jogador toca no botão de compra, e ignora qualquer falha.
 
+#### `POST ?r=ping` (estatísticas do jogo)
+Corpo: `{"sid","vid","secs","dev":"m|d","player":{"id","name","nick","avatar","xp","streak","medals","phases":{"1":3}},"play":{"phase":1,"kind":"start|done","stars","errors","secs","quiz"}}`.
+- `sid` = id do acesso (gerado a cada abertura do jogo), `vid` = id do aparelho (guardado no `localStorage`), `secs` = tempo ativo acumulado do acesso (só conta com a aba visível). `player` e `play` são opcionais (sem cadastro só vai o acesso).
+- `sid`, `vid` e `player.id` aceitam só `[A-Za-z0-9-]`, de 6 a 40 caracteres. Limite de 90 chamadas por IP (hash) por minuto.
+- Faz *upsert* em `sessions` (mantém o maior `secs`) e em `players`; `play` vira linha em `plays`.
+- O jogo só envia quando a API de conteúdo responde (`offline` falso) e para de tentar se receber `404` ou `405`. Sem servidor PHP (ex.: hospedagem estática), nada sai do aparelho.
+- O jogo manda o ping ao abrir, a cada 30 s de aba visível, ao sair da aba, ao cadastrar, ao iniciar e ao concluir uma fase.
+
 ### 3.2 Rotas do painel (exigem sessão)
 
 Sessão por cookie `vxadm` (`HttpOnly`, `SameSite=Strict`, `Secure` em HTTPS, de sessão). **Toda rota que grava** exige o cabeçalho `X-CSRF` com o token devolvido no login; sem ele: `403 Token invalido`. Sem sessão: `401 Nao autenticado`.
@@ -114,6 +129,9 @@ Sessão por cookie `vxadm` (`HttpOnly`, `SameSite=Strict`, `Secure` em HTTPS, de
 | `phases` | GET | — | Fases com `id,title,car,mode,problem,note,active,lesson,quiz` |
 | `phase` | POST | `{id,title,problem,note,lesson[],quiz[],active}` | Atualiza só esses campos. Validações abaixo |
 | `stats` | GET | — | `{total,d7,d30,byProduct[{id,name,total,d7,d30}],byPhase[{phase,n}],days{"AAAA-MM-DD":n}}` |
+| `overview` | GET | — | KPIs: acessos (total, 7 e 30 dias), visitantes únicos, cadastros, ativos em 7 dias, quem concluiu a 1ª fase e todas as fases, tempo médio por acesso e por jogador, retornantes (2 ou mais dias diferentes), estrelas médias, cliques de compra, celular x computador, `days` (acessos e únicos por dia) e `funnel` por fase (iniciaram, concluíram, estrelas, erros e tempo médios) |
+| `players` | GET | — | Até 2000 jogadores ordenados por XP, com fases (mapa fase→estrelas), tempo total e nº de acessos |
+| `player_delete` | POST | `{"id"}` | Apaga o jogador e suas partidas e desvincula os acessos (atende pedido de exclusão da LGPD) |
 | `password` | POST | `{"old","new"}` | `new` com ao menos 10 caracteres; confere a senha atual |
 | `upload` | POST | multipart, campo `file` | PNG, JPG ou WebP até 2 MB, tipo conferido pelo conteúdo (não pela extensão). Salva com nome aleatório em `app/uploads/` e responde `{"img":"uploads/<nome>"}` |
 
