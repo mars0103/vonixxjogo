@@ -94,15 +94,35 @@ const owned = () => Object.values(REWARD).filter(car => S.progress[phaseOf(car)]
 const myCar = () => owned().includes(S.car) && CARS[S.car] ? S.car : 'corvette';
 
 /* ---------- estado ---------- */
+/* o progresso vive no navegador: guarda em localStorage e, de reserva, num cookie (alguns celulares limpam um e mantem o outro) */
+var BK = 'vxbk';
+function bkRead() { try { const m = document.cookie.match(new RegExp('(?:^|; )' + BK + '=([^;]*)')); return m ? JSON.parse(decodeURIComponent(escape(atob(m[1])))) : null; } catch (e) { return null; } }
+function bkWrite(s) { try { document.cookie = BK + '=' + btoa(unescape(encodeURIComponent(JSON.stringify(s)))) + ';max-age=31536000;path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); } catch (e) { } }
+var storeOk = true;
 function load() {
   const base = { v: 2, player: null, xp: 0, hearts: true, progress: {}, medals: {}, streak: { last: '', count: 0 } };
+  let j = null;
+  try { j = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+  if (!(j && j.player)) j = bkRead(); /* localStorage vazio ou apagado: tenta o cookie de reserva */
   try {
-    const j = JSON.parse(localStorage.getItem(KEY));
     if (j && j.player) return j.v === 2 ? Object.assign(base, j) : Object.assign(base, { player: j.player, hearts: j.hearts !== false }); /* as fases mudaram: recomeca */
   } catch (e) { }
   return base;
 }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storeOk = localStorage.getItem(KEY) !== null; } catch (e) { storeOk = false; }
+  bkWrite(S);
+  if (!storeOk) warnStore();
+};
+let warned = false;
+function warnStore() {
+  if (warned) return; warned = true;
+  toast('Este navegador não está guardando seu progresso. Abra o jogo no Safari ou no Chrome (fora do WhatsApp/Instagram e sem aba anônima).', 7000, 'bad');
+}
+/* pede ao navegador para nao apagar os dados do jogo e salva ao sair da tela */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+addEventListener('pagehide', () => { if (typeof S !== 'undefined' && S && S.player) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && typeof S !== 'undefined' && S && S.player) save(); });
 const doneCount = s => Object.values(s.progress).filter(p => p.done).length;
 const level = () => Math.floor(S.xp / 100) + 1;
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

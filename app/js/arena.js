@@ -478,7 +478,7 @@ export class Arena {
     if (wipe) p = Object.assign({}, p, { act: WIPE_ALL });
     else if (this.car.U.uSwirlK.value && CORRECT[pid]) p = Object.assign({}, p, { act: CORRECT[pid] });
     /* o enxague repete o caminho do produto que acabou de ser aplicado */
-    const target = where || (wipe ? 'wash' : jet ? this.lastTarget || 'wash' : pid === 'izer' ? 'rims' : TARGET[pid] || 'paint');
+    const target = where || ((pid === 'toalha-maxx' || pid === 't-soprador') && phase === 5 ? 'glass' : wipe ? 'wash' : jet ? this.lastTarget || 'wash' : pid === 'izer' ? 'rims' : TARGET[pid] || 'paint');
     this.lastTarget = target;
     /* pintura e rodas sao passos separados: a passada na lataria nao pode pintar a roda antes da hora */
     this.car.skip = /^(paint|tar)/.test(target) ? this.wheels.map((w, i) => ({ x: w.x, y: w.y, z: w.z, r: this.tireR[i] })) : null;

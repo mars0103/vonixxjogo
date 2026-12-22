@@ -888,7 +888,11 @@
         },
         {
           "t": "Trabalhe por partes",
-          "b": "A página do Focus sugere esfregar com pressão em áreas de cerca de 30 x 30 cm."
+          "b": "A página do Focus sugere esfregar com pressão em áreas de cerca de 30 x 30 cm. Depois, o produto é removido com a lavadora."
+        },
+        {
+          "t": "Seque antes de proteger",
+          "b": "Com o vidro limpo e enxaguado, a secagem vem antes do Glazy: assim o protetor não prende água nem deixa marcas."
         },
         {
           "t": "Proteja o resultado",
@@ -898,7 +902,15 @@
       "steps": [
         {
           "p": "focus",
-          "text": "Gotas no aplicador, esfregar com pressão em áreas de cerca de 30 x 30 cm, remover o excesso."
+          "auto": "jet",
+          "text": "Gotas no aplicador, esfregar com pressão em áreas de cerca de 30 x 30 cm e remover o produto com a lavadora."
+        },
+        {
+          "p": "toalha-maxx",
+          "alt": [
+            "t-soprador"
+          ],
+          "text": "Secar o vidro por completo com a toalha de microfibra (ou o soprador) antes de proteger."
         },
         {
           "p": "glazy",
