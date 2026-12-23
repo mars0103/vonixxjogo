@@ -4,11 +4,12 @@ import { buildBiz } from './biz.js';
 import { buildStudio } from './studio.js';
 import { Cabin } from './cabin.js';
 import * as THREE from 'three';
+import { MeshoptDecoder } from '../../vendor/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
 
 const RATE = 10, AMOUNT = 3.6;
 /* onde cada produto vai (o que nao esta aqui vai na pintura toda) */
-const TARGET = { strike: 'tar', 'v-floc': 'wash', 'hydrox-wash': 'wash', 'v-mol': 'wash', 'toalha-maxx': 'wash', delet: 'wheels', rexer: 'wheels', shiny: 'wheels', 'sinergy-wheel': 'rims', focus: 'glass', glazy: 'glass', restaurax: 'plastic', sintra: 'plastic', vexus: 'rims', 't-escova-roda': 'rims', 't-escova-pneu': 'wheels' };
+const TARGET = { strike: 'tar', 'v-floc': 'wash', 'hydrox-wash': 'wash', 'v-mol': 'wash', 'toalha-maxx': 'wash', delet: 'wheels', rexer: 'wheels', shiny: 'wheels', 'sinergy-wheel': 'rims', focus: 'glass', glazy: 'glass', restaurax: 'plastic', sintra: 'plastic', 't-luva': 'wash', vexus: 'rims', 't-escova-roda': 'rims', 't-escova-pneu': 'wheels' };
 /* a toalha do ultimo passo leva embora tudo (sujeira, produto e agua) exatamente por onde passa */
 const WIPE_ALL = [...[0, 1, 2].map(t => ({ t, d: [-9, -9, -9, -9] })), { t: 3, d: [0, 0, 0, -9] }];
 /* na fase dos micro-riscos cada produto da correcao faz uma coisa: corte, refino (deixa oleo) e revelador */
@@ -84,10 +85,10 @@ export class Arena {
     this.logo = await new THREE.TextureLoader().loadAsync('img/vx-capo.png');
     LOGO_RATIO = this.logo.image.height / this.logo.image.width;
     this.logo.anisotropy = 8; car.U.uLogo.value = this.logo;
-    const ids = Object.keys(CARS), part = ids.map(() => 0), loader = new GLTFLoader();
-    const all = await Promise.all(ids.map((id, i) => loader.loadAsync(CARS[id].url, e => { if (e.total && onProg) { part[i] = e.loaded / e.total; onProg(part.reduce((a, b) => a + b) / ids.length); } })));
-    this.models = Object.fromEntries(ids.map((id, i) => [id, all[i].scene]));
+    /* so o carro da vez baixa na abertura; os outros vem quando o jogador os conquista */
+    this.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); this.models = {}; this.mp = {};
     this.id = CARS[first] ? first : 'corvette';
+    await this.need(this.id, onProg);
     await car.load({ scene: this.models[this.id].clone() });
     logoBox(this.id, 0, car.U.uLogoBox.value);
     try { await document.fonts.load('italic 900 100px "Barlow Condensed"'); } catch (e) { }
@@ -103,6 +104,12 @@ export class Arena {
     car.ctl.addEventListener('change', () => { this.dirty = true; });
     this.car = car; this.findWheels(); this.buildLineup(); this.resize();
     requestAnimationFrame(n => this.loop(n));
+  }
+  /* baixa o modelo de um carro uma unica vez; se a fileira ja existe, coloca o carro na vaga dele */
+  need(id, onProg) {
+    if (!CARS[id]) return Promise.resolve();
+    return this.mp[id] || (this.mp[id] = this.loader.loadAsync(CARS[id].url, e => { if (e.total && onProg) onProg(e.loaded / e.total); })
+      .then(g => { this.models[id] = g.scene; if (this.bays) this.fillBay(id); }).catch(e => { delete this.mp[id]; throw e; }));
   }
   resize() {
     this.W = innerWidth; this.H = document.getElementById('app').clientHeight || innerHeight; this.dpr = Math.min(window.devicePixelRatio || 1, TIERS[this.tier].dpr);
@@ -121,9 +128,9 @@ export class Arena {
     this.frame(); this.dirty = true;
   }
   /* compila em segundo plano os shaders dos outros carros (cada primeira troca levava 4 a 10 s); so roda em telas paradas */
-  warm() {
-    if (this.warmed || !this.car) return; this.warmed = true;
-    const ids = Object.keys(CARS).filter(i => i !== this.id);
+  warm(list) {
+    if (this.warmed || !this.car) return; this.warmed = true; this.warmIds = list;
+    const ids = (this.warmIds || []).filter(i => i !== this.id && CARS[i]);
     const next = () => {
       const id = ids[0]; if (!id) return;
       const scr = document.body.dataset.screen;
@@ -141,6 +148,7 @@ export class Arena {
   use(id) { return this.queue = (this.queue || Promise.resolve()).then(() => this.swap(id)).catch(e => console.warn(e)); }
   async swap(id) {
     if (id === this.id || !CARS[id]) return;
+    await this.need(id);
     this.endShow();
     this.leaveCabin(); this.endTour(); this.fx.p.length = 0; this.id = id;
     const car = this.car; car.unload();
@@ -240,18 +248,23 @@ export class Arena {
     for (const [y, c] of [[DECK - .03, 0xffffff], [.06, 0x5b95ff]]) { const led = new THREE.Mesh(new THREE.BoxGeometry(9.66, .05, .05), new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); led.position.set(0, y, .69); g.add(led); }
     this.bays = Object.entries(BAY).map(([id, [bx, bz, by]]) => {
       const bay = new THREE.Group();
-      let root;
+      let root = new THREE.Group();
       if (id === 'biz') { root = buildBiz(2.5); root.rotation.y = -.75; }
-      else {
-        root = this.models[id].clone();
-        root.traverse(o => { if (!o.isMesh) return; const glassy = zoneOf(o.material.name) === 'glass'; o.material = look(o.material, id); if (glassy) o.renderOrder = 2; });
-        root.updateMatrixWorld(true);
-        let b = new THREE.Box3().setFromObject(root); const sz = b.getSize(new THREE.Vector3()); root.scale.multiplyScalar(4.07 / Math.max(sz.x, sz.z)); root.updateMatrixWorld(true);
-        b = new THREE.Box3().setFromObject(root); const c = b.getCenter(new THREE.Vector3()); root.position.set(-c.x, -b.min.y, -c.z);
-      }
       const s = new THREE.Mesh(new THREE.PlaneGeometry(id === 'biz' ? 1.5 : 2.9, id === 'biz' ? 3 : 5), shadow); s.rotation.x = -Math.PI / 2; s.position.y = .004; s.renderOrder = -1;
       bay.add(root, s); bay.position.set(bx, by, bz); bay.userData.id = id; g.add(bay); return bay;
     });
+    /* monta o carro dentro da vaga quando o modelo chega */
+    this.fillBay = id => {
+      const bay = this.bays.find(x => x.userData.id === id); if (!bay || bay.userData.filled || !this.models[id]) return;
+      bay.userData.filled = true;
+      const root = this.models[id].clone();
+      root.traverse(o => { if (!o.isMesh) return; const glassy = zoneOf(o.material.name) === 'glass'; o.material = look(o.material, id); if (glassy) o.renderOrder = 2; });
+      root.updateMatrixWorld(true);
+      let b = new THREE.Box3().setFromObject(root); const sz = b.getSize(new THREE.Vector3()); root.scale.multiplyScalar(4.07 / Math.max(sz.x, sz.z)); root.updateMatrixWorld(true);
+      b = new THREE.Box3().setFromObject(root); const c = b.getCenter(new THREE.Vector3()); root.position.set(-c.x, -b.min.y, -c.z);
+      bay.add(root); this.dirty = true;
+    };
+    for (const id of Object.keys(this.models)) this.fillBay(id);
     /* vaga ainda vazia: cadeado pintado no piso com a fase que libera */
     this.locks = Object.entries(BAY).map(([id, [bx, bz, by]]) => {
       const lc = document.createElement('canvas'); lc.width = 256; lc.height = 320; const l = lc.getContext('2d');
@@ -275,6 +288,7 @@ export class Arena {
   lineup(on, id, have, fresh) {
     const car = this.car; if (!car) return;
     if (have) {
+      for (const h of have) this.need(h).catch(() => { });
       for (const b of this.bays) { const id2 = b.userData.id; b.visible = have.includes(id2); b.position.y = BAY[id2][2] + (id2 === fresh ? 2.6 : 0); }
       for (const l of this.locks) l.visible = !have.includes(l.userData.id);
       this.mark.visible = have.includes(id); this.dirty = true;
@@ -456,7 +470,8 @@ export class Arena {
     if (target === 'tar') return this.parts(['plfe', 'pe', 'plte', 'pct', 'pltd', 'pd', 'plfd']); /* piche: laterais e traseira, longe de farol e policarbonato */
     if (target === 'paint') return paint;
     if (target === 'paint+wheels') return [...paint, ...this.stops('rims')];
-    return this.parts(wash);
+    /* lavagem do carro todo inclui as rodas e os pneus: sem isso a espuma ficava neles depois do enxague */
+    return [...this.parts(wash), ...this.wheelStops()];
   }
   /* passeia com a camera pelo carro aplicando o produto peca por peca. Resolve quando termina. */
   sweep(simId, pid, phase) {
@@ -558,7 +573,7 @@ export class Arena {
         M.stop(); this.man = null;
         /* acerta so as sobras pequenas (o jato nao: ele so limpa por onde passou) */
         if (!jetM) for (const st of stops) {
-          const shape = st.wheel ? { c: st.wheel, r1: target === 'wheels' || target === 'wheelall' ? .37 : .3, cyl: true } : { box: st.box };
+          const shape = st.wheel ? { c: st.wheel, r1: /^(wheels|wheelall|wash)$/.test(target) ? Math.max(.37, ...this.tireR) : .3, cyl: true } : { box: st.box };
           car.stamp(p.act, shape, st.wheel ? 1.5 : 1);
           if (p.fx === 'dirtfoam') car.stamp([{ t: 1, d: [0, 0, 1.2, 0] }], shape, 1);
         }
@@ -653,7 +668,7 @@ export class Arena {
     this.place(J.cur);
     const st = J.st, k = Math.min(1, J.t / (J.fast ? .34 : st.wheel ? .9 : .7)), point = st.tg.clone();
     if (st.wheel) {
-      const shape = { c: st.wheel, r1: J.target === 'wheels' || J.target === 'wheelall' ? .37 : .3, cyl: true }, q = dt * RATE * .8;
+      const shape = { c: st.wheel, r1: /^(wheels|wheelall|wash)$/.test(J.target) ? Math.max(.37, ...this.tireR) : .3, cyl: true }, q = dt * RATE * .8;
       car.stamp(J.p.act, shape, q);
       /* limpador de pneu: a espuma aparece na borracha ate o enxague */
       if (J.p.fx === 'dirtfoam') car.stamp([{ t: 1, d: [0, 0, 1.2, 0] }], shape, q);

@@ -739,6 +739,6 @@ document.addEventListener('wheel', e => {
   if (S.player) goPick(); else show('signup');
   await new Promise(r => setTimeout(r, Math.max(0, 3000 - (performance.now() - t0))));
   cancelAnimationFrame(splashRaf); splashPct(el, 1); splashOut(el, () => { });
-  if (arena && !window.__nowarm) arena.warm();
+  if (arena && !window.__nowarm) arena.warm(owned());
   window.__vx = { splash, get S() { return S; }, get run() { return run; }, get C() { return C; }, get arena() { return arena; }, choose, startPhase, startChallenge, answer, finish, goGarage, goPick, goLab, select, labPick };
 })();

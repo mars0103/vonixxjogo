@@ -174,7 +174,7 @@ case 'ping': {
     if (!preg_match('/^[A-Za-z0-9\-]{6,40}$/', $sid) || !preg_match('/^[A-Za-z0-9\-]{6,40}$/', $vid)) fail('Dados invalidos');
     $ip = ipHash(); $now = time();
     $n = $pdo->prepare('SELECT COUNT(*) c FROM hits WHERE ip=? AND ts>?'); $n->execute([$ip, $now - 60]);
-    if ((int)$n->fetch()['c'] >= 90) out(['ok' => true, 'throttled' => true]);
+    if ((int)$n->fetch()['c'] >= 1200) out(['ok' => true, 'throttled' => true]);
     $pdo->prepare('INSERT INTO hits(ip,ts) VALUES(?,?)')->execute([$ip, $now]);
     if (random_int(1, 50) === 1) $pdo->prepare('DELETE FROM hits WHERE ts<?')->execute([$now - 600]);
     $dev = ($b['dev'] ?? '') === 'm' ? 'm' : 'd'; $secs = max(0, min(14400, (int)($b['secs'] ?? 0)));

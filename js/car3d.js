@@ -4,6 +4,7 @@
    (ou uma "frente" esferica que se expande), entao o efeito gruda no carro em qualquer angulo de camera. */
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from '../vendor/addons/controls/OrbitControls.js';
 
 const INIT = [[1, 1, 1, 1], [1, 1, 0, 0], [0, 0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 0]];
@@ -400,7 +401,7 @@ export class Car3D {
 
   async load(url, onProg, onPreview) {
     /* aceita a url ou um glTF ja carregado ({ scene }), para trocar de carro sem baixar de novo */
-    const g = typeof url !== 'string' ? url : await new GLTFLoader().loadAsync(url, e => { if (e.total && onProg) onProg(e.loaded / e.total); });
+    const g = typeof url !== 'string' ? url : await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url, e => { if (e.total && onProg) onProg(e.loaded / e.total); });
     const root = this.root = g.scene;
     root.updateMatrixWorld(true);
     let box = new THREE.Box3().setFromObject(root);
