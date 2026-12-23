@@ -204,6 +204,21 @@
       "sim": "delet"
     },
     {
+      "id": "vexus",
+      "name": "VEXUS",
+      "kind": "Limpador de rodas e motores",
+      "img": "vexus.webp",
+      "slug": "vexus",
+      "dilution": "Pronto uso",
+      "about": "Limpador de alta performance, desenvolvido para a limpeza de rodas e motores. Remove a sujeira sem agredir as rodas nem as partes do motor, seja plástico, pintura, borracha ou metal.",
+      "how": [
+        "Pulverizar uma pequena quantidade na superfície fria.",
+        "Com escova ou pincel, esfregar até notar o desprendimento da sujeira.",
+        "Usar um jato d’água para enxaguar por completo e, em seguida, secar."
+      ],
+      "sim": "vexus"
+    },
+    {
       "id": "sinergy-wheel",
       "name": "SINERGY WHEEL",
       "kind": "Coating spray para rodas",
@@ -225,7 +240,7 @@
       "img": "focus.webp",
       "slug": "focus",
       "dilution": "",
-      "about": "Potente removedor de marcas d'água em vidros e espelhos, com pH equilibrado e sem risco de causar manchas.",
+      "about": "Potente removedor de marcas d'água em vidros e espelhos. A fórmula tem pH equilibrado e não causa manchas.",
       "how": [
         "Agitar bem antes de usar.",
         "Colocar algumas gotas no aplicador e esfregar com pressão em áreas de cerca de 30 x 30 cm.",
@@ -588,31 +603,35 @@
       "problem": "Carro coberto de barro, com piche e pontos de ferrugem depois de uma viagem por estrada de terra.",
       "lesson": [
         {
-          "t": "Pré-lavagem e lavagem de contato",
-          "b": "O V-FLOC faz a espuma que solta a sujeira pesada. Enxágue, aplique de novo e passe a luva de microfibra, de cima para baixo. Enxágue outra vez."
+          "t": "Pré-lavagem com V-Mol",
+          "b": "O V-MOL é o lava autos desincrustante indicado para barro e óleo. Aplique, deixe soltar a sujeira pesada e enxágue antes de seguir para a espuma."
+        },
+        {
+          "t": "Snow Foam e lavagem de contato",
+          "b": "Depois do enxágue, o V-FLOC volta em uma nova camada de espuma. Espalhe com a luva de microfibra, de cima para baixo, e enxágue outra vez."
         },
         {
           "t": "Ferrugem e piche têm produto próprio",
           "b": "O IZER age nos pontos de ferrugem das rodas (aplicar com a superfície fria, agir 2 a 3 minutos). O STRIKE remove o piche, só nos pontos, longe de faróis e policarbonato. Depois, enxágue."
         },
         {
-          "t": "Descontamine com clay e V-Lub",
-          "b": "Com a pintura limpa, o V-LUB lubrifica a Luva Clay Bar, que arranca os contaminantes grudados. Pulverize em áreas de até 40 x 40 cm e passe sem pressão."
+          "t": "Descontaminação física com clay",
+          "b": "Com a pintura limpa, o V-LUB lubrifica a superfície para a barra de descontaminação: Luva Clay Bar, Taco Clay Bar Pad ou Toalha Clay Bar. Pulverize em áreas de até 40 x 40 cm e passe sem pressão, até a pintura ficar lisa."
         },
         {
-          "t": "Seque no fim",
-          "b": "Finalize com a toalha de secagem, como recomenda a página do V-FLOC."
+          "t": "Enxágue de novo e seque",
+          "b": "São dois enxágues: um no começo, depois do V-Mol, e outro no fim, para tirar o resíduo do clay antes da secagem. Finalize com a toalha de microfibra limpa e seca."
         }
       ],
       "steps": [
         {
-          "p": "v-floc",
+          "p": "v-mol",
           "auto": "jet",
-          "text": "Espuma pesada com o canhão Snow Foam (1:20) para soltar o barro. Depois, enxágue."
+          "text": "Pré-lavagem com V-Mol para soltar o barro e a sujeira pesada. Depois, enxágue."
         },
         {
           "p": "v-floc",
-          "text": "Nova camada de espuma para a lavagem de contato."
+          "text": "Nova camada de espuma (Snow Foam 1:20) para a lavagem de contato."
         },
         {
           "p": "t-luva",
@@ -629,7 +648,16 @@
         },
         {
           "p": "v-lub",
-          "text": "V-Lub + Luva Clay Bar: pulverizar em áreas de até 40 x 40 cm e passar a barra em movimentos leves."
+          "text": "Pulverizar o V-Lub em áreas de até 40 x 40 cm para lubrificar a pintura."
+        },
+        {
+          "p": "t-clay",
+          "alt": [
+            "t-clay-taco",
+            "t-clay-toalha"
+          ],
+          "auto": "jet",
+          "text": "Descontaminação física: passar a Luva Clay Bar (ou o Taco ou a Toalha Clay Bar) em movimentos leves. Depois, enxágue."
         },
         {
           "p": "toalha-maxx",
@@ -646,18 +674,24 @@
         },
         {
           "p": "v-cut",
-          "why": "É um polidor de corte. A própria página pede limpar e descontaminar bem a superfície antes."
+          "why": "É um polidor de corte. O modo de uso pede limpar e descontaminar bem a superfície antes."
         },
         {
           "p": "rexer",
           "why": "Restaurador de pneus pigmentado: não serve para pintura."
-        },
-        {
-          "p": "v-mol",
-          "why": "Nesta fase a lavagem é feita com o V-Floc e a luva, como pede a ordem da Vonixx."
         }
       ],
       "quiz": [
+        {
+          "q": "Como começa a lavagem do carro coberto de barro?",
+          "o": [
+            "V-Mol, enxágue e só então a Snow Foam",
+            "Direto com a luva seca",
+            "Com cera para soltar o barro"
+          ],
+          "a": 0,
+          "src": "V-MOL"
+        },
         {
           "q": "Qual a diluição do V-FLOC na Snow Foam?",
           "o": [
@@ -697,9 +731,29 @@
           ],
           "a": 1,
           "src": "V-FLOC"
+        },
+        {
+          "q": "O que faz a descontaminação física da pintura depois do V-Lub?",
+          "o": [
+            "Luva, taco ou toalha Clay Bar",
+            "Luva de microfibra comum",
+            "Cera de carnaúba"
+          ],
+          "a": 0,
+          "src": "V-LUB"
+        },
+        {
+          "q": "Por que enxaguar de novo antes de secar?",
+          "o": [
+            "Para tirar o resíduo do clay e do lubrificante",
+            "Para esfriar o carro",
+            "Para dar brilho"
+          ],
+          "a": 0,
+          "src": "V-LUB"
         }
       ],
-      "note": "A sequência V-Floc, enxágue, luva, enxágue, Izer, Strike, enxágue, V-Lub com clay e secagem segue a ordem definida pela Vonixx."
+      "note": "A sequência V-Mol, enxágue, V-Floc com luva, enxágue, Izer, Strike, enxágue, V-Lub com clay, enxágue e secagem segue a orientação da Vonixx."
     },
     {
       "id": 3,
@@ -710,12 +764,16 @@
       "problem": "Rodas escurecidas por fuligem de freio e pneus acinzentados e ressecados.",
       "lesson": [
         {
-          "t": "Fuligem oxidada pede ferroso",
-          "b": "O IZER remove fuligem de freio oxidado em rodas, em pronto uso."
+          "t": "Fuligem de freio pede descontaminante ferroso",
+          "b": "O IZER é um descontaminante ferroso de pH neutro: ele remove a fuligem de freio oxidada das rodas. Pulverize com a roda fria e espere a cor roxa."
+        },
+        {
+          "t": "Limpe a roda com o VEXUS",
+          "b": "O VEXUS é um limpador de rodas e motores. Pulverize em uma superfície fria e esfregue com a escova para rodas até soltar a sujeira, sem agredir o aro."
         },
         {
           "t": "Pneu limpo e depois a água",
-          "b": "O DELET limpa pneus e borrachas com o pneu seco; a espuma que muda de cor mostra a sujeira solta. Depois enxágue e seque."
+          "b": "O DELET limpa pneus e borrachas com o pneu seco; a espuma que muda de cor mostra a sujeira solta. Esfregue com a escova para pneus, enxágue e seque."
         },
         {
           "t": "Proteja a roda",
@@ -725,13 +783,28 @@
       "steps": [
         {
           "p": "izer",
-          "text": "Remove fuligem de freio oxidado em rodas (pronto uso).",
-          "norinse": true
+          "norinse": true,
+          "text": "Remove a fuligem de freio oxidada das rodas (pronto uso), com a roda fria."
+        },
+        {
+          "p": "vexus",
+          "norinse": true,
+          "text": "Pulverizar uma pequena quantidade na roda fria."
+        },
+        {
+          "p": "t-escova-roda",
+          "norinse": true,
+          "text": "Esfregar a roda com a escova para rodas até soltar a sujeira."
         },
         {
           "p": "delet",
+          "norinse": true,
+          "text": "Com o pneu seco, pulverizar a espuma e deixar agir de 30 a 60 segundos."
+        },
+        {
+          "p": "t-escova-pneu",
           "auto": "jet",
-          "text": "Com o pneu seco, agir 30 a 60 segundos e esfregar com escova. Depois, enxágue."
+          "text": "Esfregar o pneu com a escova para pneus. Depois, enxágue as rodas e os pneus."
         },
         {
           "p": "toalha-maxx",
@@ -793,9 +866,19 @@
           ],
           "a": 0,
           "src": "SINERGY WHEEL"
+        },
+        {
+          "q": "Com o que se esfrega o Vexus na roda?",
+          "o": [
+            "Escova ou pincel",
+            "Palha de aço",
+            "Não precisa esfregar"
+          ],
+          "a": 0,
+          "src": "VEXUS"
         }
       ],
-      "note": "A ordem Izer, Delet, enxágue, secagem e Sinergy Wheel segue a sequência definida pela Vonixx."
+      "note": "A ordem Izer, Vexus, escova para rodas, Delet, escova para pneus, enxágue, secagem e Sinergy Wheel segue a sequência da Vonixx, com o Vexus e as escovas incluídos a partir do modo de uso dos produtos."
     },
     {
       "id": 4,
@@ -811,7 +894,7 @@
         },
         {
           "t": "Trabalhe por partes",
-          "b": "A página do Focus sugere esfregar com pressão em áreas de cerca de 30 x 30 cm. Depois, o produto é removido com a lavadora."
+          "b": "O modo de uso do Focus sugere esfregar com pressão em áreas de cerca de 30 x 30 cm. Depois, o produto é removido com a lavadora."
         },
         {
           "t": "Proteja o resultado",
@@ -855,7 +938,7 @@
           "src": "PRIZM"
         },
         {
-          "q": "Qual área de trabalho a página do Focus sugere por vez?",
+          "q": "Qual área de trabalho o modo de uso do Focus sugere por vez?",
           "o": [
             "O vidro inteiro de uma vez",
             "Cerca de 30 x 30 cm",
@@ -877,10 +960,10 @@
       "lesson": [
         {
           "t": "Corrija antes de proteger",
-          "b": "O coating pede pintura em perfeito estado e livre de riscos: selar por cima aprisiona os swirls."
+          "b": "O coating pede pintura em perfeito estado e livre de riscos."
         },
         {
-          "t": "Corte, refino e revelação",
+          "t": "Corte, refino e descontaminação",
           "b": "V-CUT corta, V-POLISH refina e o REVELAX evidencia hologramas mascarados por polidores."
         },
         {
@@ -909,7 +992,7 @@
       "wrong": [
         {
           "p": "blend-cleaner-wax",
-          "why": "Cera limpadora. A página do V-Paint diz que ceras limpadoras não são recomendadas sobre a camada vitrificada."
+          "why": "Cera limpadora. O modo de uso do V-Paint diz que ceras limpadoras não são recomendadas sobre a camada vitrificada."
         },
         {
           "p": "impact",
@@ -945,7 +1028,7 @@
           "src": "V-CUT"
         },
         {
-          "q": "Qual produto a página do V-Paint indica a cada 30 a 45 dias para manutenção?",
+          "q": "Qual produto o modo de uso do V-Paint indica a cada 30 a 45 dias para manutenção?",
           "o": [
             "Rexer",
             "SiO2-PRO",
@@ -962,14 +1045,14 @@
       "car": "Corvette Stingray",
       "mode": "3d",
       "model": "fusca",
-      "problem": "Carro empoeirado e sem proteção, com plásticos externos desbotados. Lavar, proteger com cerâmica e finalizar os plásticos.",
+      "problem": "Carro empoeirado e sem proteção, com plásticos externos desbotados. Lavar, proteger a pintura com um produto à base de SiO2 e finalizar os plásticos.",
       "lesson": [
         {
           "t": "Lavagem em duas camadas",
           "b": "O V-FLOC solta a poeira. Enxágue, aplique de novo e passe a luva de microfibra, de cima para baixo, e enxágue outra vez."
         },
         {
-          "t": "Hydrox Pro: cerâmica ativada pela água",
+          "t": "Hydrox Pro: proteção com SiO2 ativada pela água",
           "b": "O HYDROX PRO é um coating hidro-reativo, ativado pela água, com proteção de até 10 meses. Com o carro molhado e a pintura fria, pulverize sem deixar secar, enxágue para ativar e seque."
         },
         {
@@ -1077,7 +1160,7 @@
         },
         {
           "t": "Hidrate por último",
-          "b": "A página do Hidracouro pede limpar antes com Higicouro. Hidratar sempre vem no fim."
+          "b": "O modo de uso do Hidracouro pede limpar antes com Higicouro. Hidratar sempre vem no fim."
         }
       ],
       "steps": [
@@ -1097,11 +1180,11 @@
       "wrong": [
         {
           "p": "restaurax",
-          "why": "A página do Restaurax não recomenda o uso em couro."
+          "why": "O modo de uso do Restaurax não recomenda o uso em couro."
         },
         {
           "p": "v-paint",
-          "why": "A página do V-Paint não recomenda aplicação em couro."
+          "why": "O modo de uso do V-Paint não recomenda aplicação em couro."
         },
         {
           "p": "intense",
@@ -1148,11 +1231,11 @@
       "car": "Motor",
       "mode": "bench",
       "model": "engine3",
-      "problem": "Motor engordurado e plásticos do cofre ressecados.",
+      "problem": "Motor com oleosidade e plásticos do cofre ressecados.",
       "lesson": [
         {
-          "t": "Limpe a gordura primeiro",
-          "b": "O IMPACT limpa gordura (1:10 para limpeza pesada). Use com o motor frio."
+          "t": "Remova a oleosidade primeiro",
+          "b": "O IMPACT remove a oleosidade e a sujeira pesada (1:10 para limpeza pesada). Use com o motor frio."
         },
         {
           "t": "Descontamine antes de proteger",
@@ -1225,7 +1308,7 @@
       "lesson": [
         {
           "t": "Aspire antes de molhar",
-          "b": "A página do Vertex pede aspirar a sujeira solta antes. Molhar a poeira só vira lama no tecido."
+          "b": "O modo de uso do Vertex pede aspirar a sujeira solta antes. Molhar a poeira só vira lama no tecido."
         },
         {
           "t": "Dilua o Vertex",
@@ -1233,7 +1316,7 @@
         },
         {
           "t": "Escove e extraia",
-          "b": "Esfregue com a escova de PPT para soltar a mancha e use a extratora para remover o produto de dentro do tecido. Repita se precisar."
+          "b": "Esfregue com a escova de PBT para soltar a mancha e use a extratora para remover o produto de dentro do tecido. Repita se precisar."
         }
       ],
       "steps": [
@@ -1246,8 +1329,8 @@
           "text": "Pulverizar o Vertex já diluído (1:40 para sujeira média)."
         },
         {
-          "p": "t-escova-ppt",
-          "text": "Esfregar com a escova de PPT para soltar as manchas."
+          "p": "t-escova-pbt",
+          "text": "Esfregar com a escova de PBT para soltar as manchas."
         },
         {
           "p": "t-extratora",
@@ -1294,7 +1377,7 @@
           "src": "VERTEX"
         }
       ],
-      "note": "A escova de PPT e a extratora são composição nossa; a página do Vertex pede esfregar e enxaguar bem com água limpa.",
+      "note": "A escova de PBT e a extratora são composição nossa; o modo de uso do Vertex pede esfregar e enxaguar bem com água limpa.",
       "id": 9
     },
     {
@@ -1305,8 +1388,8 @@
       "problem": "Painel e forro de porta empoeirados, com marcas de mão e plástico sem vida.",
       "lesson": [
         {
-          "t": "Tire o pó primeiro",
-          "b": "Aspire antes: o pó solto riscaria o plástico na hora de esfregar."
+          "t": "Limpeza a seco primeiro",
+          "b": "Passe uma toalha de microfibra seca para remover o pó e as partículas. Não aspire o plástico: o pó solto riscaria a superfície na hora de esfregar."
         },
         {
           "t": "Limpeza bactericida",
@@ -1319,8 +1402,8 @@
       ],
       "steps": [
         {
-          "p": "t-aspirador",
-          "text": "Aspirar pó e farelos das frestas e saídas de ar."
+          "p": "t-microfibra",
+          "text": "Limpeza a seco: passar uma toalha de microfibra seca para remover o pó e as partículas das frestas e saídas de ar."
         },
         {
           "p": "sintra",
@@ -1337,12 +1420,16 @@
       ],
       "wrong": [
         {
+          "p": "t-aspirador",
+          "why": "No plástico a limpeza começa a seco, com toalha de microfibra. O aspirador não é indicado aqui."
+        },
+        {
           "p": "restaurax",
           "why": "O Restaurax é para plásticos externos. No interior, o indicado é o Intense."
         },
         {
           "p": "impact",
-          "why": "A página do Impact diz que ele não é recomendado em plásticos internos e externos."
+          "why": "O modo de uso do Impact diz que ele não é recomendado em plásticos internos e externos."
         },
         {
           "p": "rexer",
@@ -1385,7 +1472,7 @@
           "src": "SINTRA FAST"
         }
       ],
-      "note": "A sequência Aspirador, Sintra, Microfibra, Intense é composição nossa a partir das páginas dos produtos.",
+      "note": "A sequência limpeza a seco, Sintra, microfibra, Intense é composição nossa a partir do modo de uso dos produtos.",
       "id": 10
     },
     {
@@ -1394,7 +1481,7 @@
       "car": "Motor",
       "mode": "bench",
       "model": "engine",
-      "problem": "Motor engordurado e plásticos do cofre ressecados.",
+      "problem": "Motor com oleosidade e plásticos do cofre ressecados.",
       "lesson": [
         {
           "t": "Proteja a parte elétrica antes de molhar",
@@ -1402,7 +1489,7 @@
         },
         {
           "t": "Limpe pesado e enxágue com cuidado",
-          "b": "O IMPACT limpa gordura (1:10 para limpeza pesada). Solte a sujeira com a escova macia e enxágue com a lavadora, com cuidado."
+          "b": "O IMPACT remove a oleosidade (1:10 para limpeza pesada). Solte a sujeira com o pincel de cerdas médias e enxágue com a lavadora, com cuidado."
         },
         {
           "t": "Acabamento com verniz de motor",
@@ -1419,8 +1506,8 @@
           "text": "Multilimpador: 1:10 para limpeza pesada, pulverizado na área."
         },
         {
-          "p": "t-escova",
-          "text": "A escova macia alcança os cantos e solta a gordura."
+          "p": "t-pincel",
+          "text": "O pincel de cerdas médias alcança os cantos e solta a oleosidade."
         },
         {
           "p": "t-lavadora",
@@ -1477,7 +1564,7 @@
           "src": "VEROM"
         }
       ],
-      "note": "A ordem proteger, Impact, escova, lavadora, Verom é composição nossa a partir das páginas dos produtos."
+      "note": "A ordem proteger, Impact, pincel, lavadora, Verom é composição nossa a partir do modo de uso dos produtos."
     }
   ]
 }

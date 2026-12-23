@@ -8,7 +8,7 @@ import { GLTFLoader } from '../../vendor/addons/loaders/GLTFLoader.js';
 
 const RATE = 10, AMOUNT = 3.6;
 /* onde cada produto vai (o que nao esta aqui vai na pintura toda) */
-const TARGET = { strike: 'tar', 'v-floc': 'wash', 'hydrox-wash': 'wash', 'v-mol': 'wash', 'toalha-maxx': 'wash', delet: 'wheels', rexer: 'wheels', shiny: 'wheels', 'sinergy-wheel': 'rims', focus: 'glass', glazy: 'glass', restaurax: 'plastic', sintra: 'plastic' };
+const TARGET = { strike: 'tar', 'v-floc': 'wash', 'hydrox-wash': 'wash', 'v-mol': 'wash', 'toalha-maxx': 'wash', delet: 'wheels', rexer: 'wheels', shiny: 'wheels', 'sinergy-wheel': 'rims', focus: 'glass', glazy: 'glass', restaurax: 'plastic', sintra: 'plastic', vexus: 'rims', 't-escova-roda': 'rims', 't-escova-pneu': 'wheels' };
 /* a toalha do ultimo passo leva embora tudo (sujeira, produto e agua) exatamente por onde passa */
 const WIPE_ALL = [...[0, 1, 2].map(t => ({ t, d: [-9, -9, -9, -9] })), { t: 3, d: [0, 0, 0, -9] }];
 /* na fase dos micro-riscos cada produto da correcao faz uma coisa: corte, refino (deixa oleo) e revelador */
@@ -448,7 +448,7 @@ export class Arena {
   }
   stops(target) {
     const wash = ['teto', 'capo', 'pcf', 'plfe', 'pe', 'plte', 'tampa', 'pct', 'pltd', 'pd', 'plfd'];
-    if (target === 'wheels') return this.wheelStops();
+    if (target === 'wheels' || target === 'wheelall') return this.wheelStops();
     if (target === 'rims') return this.wheelStops().map(s => ({ ...s, label: s.label.replace('Pneu', 'Roda') }));
     if (target === 'glass') return this.parts(['parabrisa', 'vidroE', 'vidroT', 'vidroD']);
     if (target === 'plastic') return this.parts(['grade', 'saiaE', 'difusor', 'saiaD']);
@@ -478,7 +478,7 @@ export class Arena {
     if (wipe) p = Object.assign({}, p, { act: WIPE_ALL });
     else if (this.car.U.uSwirlK.value && CORRECT[pid]) p = Object.assign({}, p, { act: CORRECT[pid] });
     /* o enxague repete o caminho do produto que acabou de ser aplicado */
-    const target = where || ((pid === 'toalha-maxx' || pid === 't-soprador') && phase === 4 ? 'glass' : wipe ? 'wash' : jet ? this.lastTarget || 'wash' : pid === 'izer' ? 'rims' : TARGET[pid] || 'paint');
+    const target = where || ((pid === 'toalha-maxx' || pid === 't-soprador') && phase === 4 ? 'glass' : wipe ? 'wash' : jet ? (/^(wheels|rims|wheelall)$/.test(this.lastTarget) ? 'wheelall' : this.lastTarget || 'wash') : pid === 'izer' ? 'rims' : TARGET[pid] || 'paint');
     this.lastTarget = target;
     /* pintura e rodas sao passos separados: a passada na lataria nao pode pintar a roda antes da hora */
     this.car.skip = /^(paint|tar)/.test(target) ? this.wheels.map((w, i) => ({ x: w.x, y: w.y, z: w.z, r: this.tireR[i] })) : null;
@@ -498,6 +498,7 @@ export class Arena {
       case 'tar': return z === 'paint' && p.y < h * .5;
       case 'paint+wheels': return z === 'paint' || (z !== 'rubber' && this.inWheel(p));
       case 'wheels': return z === 'rubber' && this.inWheel(p);
+      case 'wheelall': return z !== 'paint' && z !== 'glass' && this.inWheel(p);
       case 'rims': return z !== 'paint' && z !== 'rubber' && z !== 'glass' && this.inWheel(p);
       case 'glass': return z === 'glass' && p.y > h * .62;
       case 'plastic': return z === 'rubber' && !this.inWheel(p) && p.y < h * .5;
@@ -519,13 +520,13 @@ export class Arena {
       pts.push({ v, at, on: false });
     }
     if (!pts.length) return Promise.resolve('auto');
-    let R = { tar: .2, wash: .26, paint: .24, 'paint+wheels': .22, wheels: .15, rims: .14, glass: .2, plastic: .15 }[target];
+    let R = { tar: .2, wash: .26, paint: .24, 'paint+wheels': .22, wheels: .15, wheelall: .15, rims: .14, glass: .2, plastic: .15 }[target];
     const jetM = simId === 'jet'; if (jetM) R = .22;
-    const WHERE = { tar: 'só nos pontos de piche, longe dos faróis', wash: 'no carro todo', paint: 'só na pintura', 'paint+wheels': 'na pintura e nas rodas', wheels: 'só nos pneus', rims: 'só nas rodas', glass: 'só nos vidros', plastic: 'só nos plásticos de baixo' }[target];
+    const WHERE = { tar: 'só nos pontos de piche, longe dos faróis', wash: 'no carro todo', paint: 'só na pintura', 'paint+wheels': 'na pintura e nas rodas', wheels: 'só nos pneus', wheelall: 'nas rodas e nos pneus', rims: 'só nas rodas', glass: 'só nos vidros', plastic: 'só nos plásticos de baixo' }[target];
     const HERE = { paint: 'na pintura', rubber: 'na borracha ou no plástico', metal: 'no metal', glass: 'no vidro', other: 'na capota ou no interior' };
     car.ctl.autoRotate = false; let nz = 1;
     /* quanto precisa cobrir para valer 100% (ha pontos que o dedo nao alcanca) */
-    const NEED = jetM ? .94 : { tar: .8, wash: .9, paint: .9, 'paint+wheels': .86, wheels: .85, rims: .85, glass: .88, plastic: .82 }[target];
+    const NEED = jetM ? .94 : { tar: .8, wash: .9, paint: .9, 'paint+wheels': .86, wheels: .85, wheelall: .85, rims: .85, glass: .88, plastic: .82 }[target];
     return new Promise(res => {
       const cv = this.cvGL, ray = car.ray, v2 = new THREE.Vector2();
       const M = this.man = { p, target, pts, R, n: 0, pointer: null, down: null, last: null, fxAcc: 0, queue: [] };
@@ -557,7 +558,7 @@ export class Arena {
         M.stop(); this.man = null;
         /* acerta so as sobras pequenas (o jato nao: ele so limpa por onde passou) */
         if (!jetM) for (const st of stops) {
-          const shape = st.wheel ? { c: st.wheel, r1: target === 'wheels' ? .37 : .3, cyl: true } : { box: st.box };
+          const shape = st.wheel ? { c: st.wheel, r1: target === 'wheels' || target === 'wheelall' ? .37 : .3, cyl: true } : { box: st.box };
           car.stamp(p.act, shape, st.wheel ? 1.5 : 1);
           if (p.fx === 'dirtfoam') car.stamp([{ t: 1, d: [0, 0, 1.2, 0] }], shape, 1);
         }
@@ -652,7 +653,7 @@ export class Arena {
     this.place(J.cur);
     const st = J.st, k = Math.min(1, J.t / (J.fast ? .34 : st.wheel ? .9 : .7)), point = st.tg.clone();
     if (st.wheel) {
-      const shape = { c: st.wheel, r1: J.target === 'wheels' ? .37 : .3, cyl: true }, q = dt * RATE * .8;
+      const shape = { c: st.wheel, r1: J.target === 'wheels' || J.target === 'wheelall' ? .37 : .3, cyl: true }, q = dt * RATE * .8;
       car.stamp(J.p.act, shape, q);
       /* limpador de pneu: a espuma aparece na borracha ate o enxague */
       if (J.p.fx === 'dirtfoam') car.stamp([{ t: 1, d: [0, 0, 1.2, 0] }], shape, q);

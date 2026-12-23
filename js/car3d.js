@@ -14,7 +14,7 @@ const CAR_LEN = 4.07;
 /* ---------------- shader do carro (injetado no MeshPhysicalMaterial) ---------------- */
 const VX_HEAD = /* glsl */`
 uniform sampler2D uM0,uM1,uM2,uM3,uM4,uZone,uLogo;
-uniform float uCab; uniform vec4 uCabA,uCabB; uniform vec2 uCabF; /* interior: estado antes/depois (po, sujeira, mancha, ressecado) e espuma */
+uniform float uCab,uCabY; uniform vec4 uCabA,uCabB,uCabC,uCabD; uniform vec2 uCabF,uCabG; /* interior: estado antes/depois (po, sujeira, mancha, ressecado) e espuma */
 uniform vec4 uLogoBox; /* logo no capo: centro x, centro z, meia largura, meio comprimento (0 = sem logo) */
 uniform vec3 uBMin,uBSize,uPaint; uniform float uPaintOn,uBefore,uSeed,uShow,uFloorY,uCarH,uFoamGate,uGloss,uSwirlK,uDusty;
 uniform vec4 uWh[4];
@@ -260,7 +260,7 @@ const VX_MAIN = /* glsl */`
   }
 #ifndef VX_GLASS
   if(uCab>.5 && paint<.5){
-    float w=clamp(m4.r,0.,1.); vec4 s=mix(uCabA,uCabB,w); float fo=mix(uCabF.x,uCabF.y,w);
+    float w=clamp(m4.r,0.,1.); float cr=step(wp.y,uCabY); vec4 s=mix(mix(uCabA,uCabB,w),mix(uCabC,uCabD,w),cr); float fo=mix(mix(uCabF.x,uCabF.y,w),mix(uCabG.x,uCabG.y,w),cr);
     float lum=dot(c,vec3(.3,.59,.11));
     c=c*1.5+.006;
     c=mix(c,vec3(lum)*1.1+vxSRGB(vec3(.30,.27,.24))*.5,s.w*.75);
@@ -366,7 +366,7 @@ export class Car3D {
       uM0: { value: this.M[0].texture }, uM1: { value: this.M[1].texture }, uM2: { value: this.M[2].texture }, uM3: { value: this.M[3].texture }, uM4: { value: this.M[4].texture },
       uBMin: { value: new THREE.Vector3() }, uBSize: { value: new THREE.Vector3(1, 1, 1) }, uPaint: { value: new THREE.Color() }, uPaintOn: { value: 0 }, uGloss: { value: 0 }, uSwirlK: { value: 0 }, uDusty: { value: 0 },
       uBefore: { value: 0 }, uMirror: { value: 0 }, uSeed: { value: 3.7 }, uShow: { value: 0 }, uFloorY: { value: 0 }, uCarH: { value: 1.5 }, uFoamGate: { value: 0 }, uWh: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
-      uCab: { value: 0 }, uCabA: { value: new THREE.Vector4() }, uCabB: { value: new THREE.Vector4() }, uCabF: { value: new THREE.Vector2() },
+      uCab: { value: 0 }, uCabY: { value: -99 }, uCabA: { value: new THREE.Vector4() }, uCabB: { value: new THREE.Vector4() }, uCabC: { value: new THREE.Vector4() }, uCabD: { value: new THREE.Vector4() }, uCabF: { value: new THREE.Vector2() }, uCabG: { value: new THREE.Vector2() },
       uLogo: { value: null }, uLogoBox: { value: new THREE.Vector4() }
     };
     /* passe de pintura das mascaras */

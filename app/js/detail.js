@@ -6,7 +6,7 @@ const load = key => imgs[key] || (imgs[key] = new Promise((res, rej) => { const 
 
 /* sujeira inicial e estado depois de cada passo (indices na ordem dos passos da fase) */
 export const BENCH = {
-  leather: { start: { dust: .7, grime: 1, stain: .6, dry: 1, foam: 0 }, steps: [{ foam: 1, grime: .8, stain: .5, dust: .2 }, { foam: 0, grime: .2, stain: .2, dust: 0 }, { foam: 0, grime: 0, stain: 0, dry: 0 }] },
+  leather: { regions: true, start: { dust: .7, grime: 1, stain: .6, dry: 1, foam: 0 }, startC: { dust: 1, grime: 1, stain: 1, dry: .2, foam: 0 }, steps: [{ c: { foam: 1, grime: .25, stain: .3, dust: .1 } }, { s: { foam: 1, grime: .55, stain: .4, dust: .2 } }, { s: { foam: 0, grime: 0, stain: 0, dry: 0 } }] },
   fabric: { start: { dust: 1, grime: .7, stain: 1, dry: .4, foam: 0 }, steps: [{ dust: 0 }, { foam: 1, stain: .7 }, { stain: .15, grime: .2 }, { foam: 0, stain: 0, grime: 0, dry: 0 }] },
   dash: { start: { dust: 1, grime: .9, stain: .5, dry: 1, foam: 0 }, steps: [{ dust: .15 }, { foam: 1, grime: .4 }, { foam: 0, grime: 0, stain: 0, dust: 0 }, { dry: 0 }] },
   engine3: { img: 'engine', start: { dust: .9, grime: 1, stain: 1, dry: .9, foam: 0 }, steps: [{ foam: 1, grime: .5 }, { foam: 0, grime: .15, stain: .25, dust: 0 }, { foam: 0, dust: 0, stain: 0, grime: 0, dry: 0 }] },

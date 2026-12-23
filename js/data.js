@@ -137,6 +137,16 @@ window.VX = (function () {
       coverZone: 'rub', step: 11
     },
     {
+      id: 'vexus', slug: 'vexus', name: 'VEXUS', kind: 'Limpador de rodas e motores', cat: 'Rodas',
+      img: 'vexus.webp', sizes: '500 ml · 1,5 L · 5 L',
+      about: 'Limpador de alta performance para rodas e motores. Remove a sujeira sem agredir as rodas nem as partes do motor, seja plástico, pintura, borracha ou metal.',
+      how: ['Pulverizar uma pequena quantidade na superfície fria.', 'Com escova ou pincel, esfregar até notar o desprendimento da sujeira.', 'Usar um jato d’água para enxaguar por completo e em seguida secar.'],
+      dil: 'Pronto uso', tags: ['Rodas e motores', 'Não agride'],
+      tool: 'spray', toolLabel: 'Gatilho VEXUS', r: 0.07, fx: 'dirtfoam',
+      act: [{ t: 0, d: [-2.4, -2.2, 0, 0] }],
+      coverZone: 'body', step: 4
+    },
+    {
       id: 'shiny', slug: 'shiny', name: 'SHINY', kind: 'Proteção e brilho para pneus', cat: 'Pneus',
       img: 'shiny.webp', sizes: '240 ml · 500 ml · 1,5 L',
       about: 'Mantém a beleza e o brilho dos pneus por mais tempo; protege e revitaliza a borracha. Até 60 dias de durabilidade, não sai ao contato com a água e rende de 15 a 20 aplicações.',

@@ -39,17 +39,23 @@ const tierOf = id => TIERS[{ 1: 0, 2: 2, 3: 2, 4: 1, 5: 4, 6: 2, 7: 2, 8: 3, 9: 
 const TOOLS = {
   't-luva': { id: 't-luva', name: 'Luva de microfibra', kind: 'Acessório', img: 'img/luva.webp', about: 'Acessório, não é produto: serve para espalhar e esfregar o V-Floc, o V-Mol ou o Hydrox Wash. A Vonixx indica lavar sempre de cima para baixo.', how: [] },
   't-soprador': { id: 't-soprador', name: 'Soprador', kind: 'Equipamento', img: 'img/soprador.webp', about: 'Seca a água das frestas e da pintura sem encostar. Use, se tiver, no lugar da toalha.', how: [] },
-  't-escova-ppt': { id: 't-escova-ppt', name: 'Escova de PPT', kind: 'Acessório', img: 'img/escova-ppt.webp', about: 'Cerdas firmes de polipropileno para esfregar o tecido e soltar a mancha.', how: [] },
+  't-escova-pbt': { id: 't-escova-pbt', name: 'Escova de PBT', kind: 'Acessório', img: 'img/escova-pbt.webp', about: 'Escova de cerdas firmes de PBT, para esfregar o tecido e soltar a mancha.', how: [] },
   't-extratora': { id: 't-extratora', name: 'Extratora', kind: 'Equipamento', img: 'img/extratora.webp', about: 'Injeta e aspira a água, retirando o produto e a sujeira de dentro do tecido.', how: [] },
   't-protecao': { id: 't-protecao', name: 'Proteger a parte elétrica', kind: 'Cuidado', img: 'img/protecao.webp', about: 'Cobrir bateria, alternador e caixa de fusíveis antes de molhar o cofre (se for possível).', how: [] },
   't-lavadora': { id: 't-lavadora', name: 'Lavadora', kind: 'Enxágue', img: '../assets/prod/lavadora.webp', about: 'Lavadora de alta pressão para enxaguar, com cuidado nas partes elétricas.', how: [] },
   __jet: { id: '__jet', name: 'Lavadora', kind: 'Enxágue', img: '../assets/prod/lavadora.webp', about: 'Lavadora de alta pressão para enxaguar o carro.', how: [] },
   't-aspirador': { id: 't-aspirador', name: 'Aspirador', kind: 'Equipamento', img: 'img/aspirador.webp', about: 'Tira pó e farelos antes de qualquer produto.', how: [] },
   't-escova': { id: 't-escova', name: 'Escova macia', kind: 'Acessório', img: 'img/escova.webp', about: 'Solta a sujeira sem agredir a superfície.', how: [] },
-  't-microfibra': { id: 't-microfibra', name: 'Microfibra', kind: 'Acessório', img: 'img/microfibra.webp', about: 'Remove o produto e a sujeira solta.', how: [] }
+  't-clay': { id: 't-clay', name: 'Luva Clay Bar', kind: 'Acessório', img: 'img/clay-luva.webp', about: 'Descontaminação física da pintura: passa-se a luva, lubrificada com V-Lub, em movimentos leves, até a superfície ficar lisa.', how: [] },
+  't-clay-taco': { id: 't-clay-taco', name: 'Taco Clay Bar Pad', kind: 'Acessório', img: 'img/clay-taco.webp', about: 'Taco com clay para descontaminar a pintura, sempre com V-Lub e sem pressão.', how: [] },
+  't-clay-toalha': { id: 't-clay-toalha', name: 'Toalha Clay Bar', kind: 'Acessório', img: 'img/clay-toalha.webp', about: 'Toalha com clay para descontaminar a pintura lubrificada com V-Lub, sem pressão.', how: [] },
+  't-escova-roda': { id: 't-escova-roda', name: 'Escova para rodas', kind: 'Acessório', img: 'img/escova-roda.webp', about: 'Escova reta de microfibra para soltar a sujeira do aro e das aletas sem riscar a roda.', how: [] },
+  't-escova-pneu': { id: 't-escova-pneu', name: 'Escova para pneus', kind: 'Acessório', img: 'img/escova-pneu.webp', about: 'Escova de cerdas firmes para esfregar o pneu depois do Delet.', how: [] },
+  't-pincel': { id: 't-pincel', name: 'Pincel de cerdas médias', kind: 'Acessório', img: 'img/escova.webp', about: 'Alcança os cantos do cofre e solta a oleosidade sem agredir os plásticos.', how: [] },
+  't-microfibra': { id: 't-microfibra', name: 'Toalha de microfibra', kind: 'Acessório', img: 'img/microfibra.webp', about: 'Limpeza a seco para tirar pó e partículas e, úmida, para remover o excesso de produto.', how: [] }
 };
 /* produtos sem equivalente no motor 3D usam um parecido */
-const SIMMAP = { 't-luva': 'luva', 't-soprador': 'towel', rexer: 'shiny', 'sinergy-wheel': 'sinergy', focus: 'glazy', 'v-cut': 'vpolish', revelax: 'vpolish', 'v-paint': 'v80', sintra: 'restaurax' };
+const SIMMAP = { 't-luva': 'luva', 't-soprador': 'towel', rexer: 'shiny', 'sinergy-wheel': 'sinergy', focus: 'glazy', 'v-cut': 'vpolish', revelax: 'vpolish', 'v-paint': 'v80', sintra: 'restaurax', 't-clay': 'vlub', 't-clay-taco': 'vlub', 't-clay-toalha': 'vlub', 't-escova-roda': 'vexus', 't-escova-pneu': 'delet' };
 const FOAMY = new Set(['foam', 'glove', 'brush']);
 /* tambem pedem enxague: o que reage ou ativa com a agua */
 const RINSE = new Set(['izer', 'strike', 'hydrox', 'hydroxfast']);
@@ -60,11 +66,11 @@ const simOf = id => (P[id] && P[id].sim) || SIMMAP[id];
 const SURF = [
   { id: 'pintura', name: 'Pintura', car: 2, view: 'hero', ok: ['v-mol', 'v-floc', 'toalha-maxx', 'native-paste-wax', 'v-cut', 'strike', 'izer', 'v-lub', 'v-paint', 'v-polish', 'revelax', 'blend-cleaner-wax', 'hydrox-pro', 'hydrox-wash', 'hydrox-fast'] },
   { id: 'vidro', name: 'Vidros', car: 5, view: 'front', ok: ['focus', 'prizm', 'glazy'] },
-  { id: 'rodas', name: 'Rodas e pneus', car: 4, view: 'side', ok: ['izer', 'delet', 'rexer', 'acidus-fast', 'sinergy-wheel'] },
+  { id: 'rodas', name: 'Rodas e pneus', car: 4, view: 'side', ok: ['izer', 'vexus', 'delet', 'rexer', 'acidus-fast', 'sinergy-wheel'] },
   { id: 'plastico', name: 'Painel e plásticos', photo: 'dash', ok: ['restaurax', 'sintra', 'intense'] },
   { id: 'couro', name: 'Couro', photo: 'leather', ok: ['higicouro', 'hidracouro', 'sintra'] },
   { id: 'tecido', name: 'Tecido', photo: 'fabric', ok: ['vertex', 'sintra'] },
-  { id: 'motor', name: 'Motor', photo: 'engine', ok: ['impact', 'verom'] }
+  { id: 'motor', name: 'Motor', photo: 'engine', ok: ['impact', 'vexus', 'verom'] }
 ];
 
 const MEDALS = [
