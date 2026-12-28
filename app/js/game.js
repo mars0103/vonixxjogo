@@ -6,6 +6,7 @@ import { CABIN } from './cabin.js';
 import { imgKey } from './detail.js';
 import { Audio_ } from './audio.js';
 import { LEGAL, LEGAL_NAMES } from './legal.js';
+import { startPixel, trackRegistration, clearPixel } from './pixel.js';
 
 const API = 'api/index.php';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -310,7 +311,7 @@ function buildSignup() {
     const email = String(f.get(kid ? 'gemail' : 'email') || '').trim(), phone = kid ? '' : String(f.get('phone') || '').trim(), guardian = kid ? String(f.get('guardian') || '').trim() : '';
     if (kid && !guardian) return toast('Informe o nome do responsável.', 2600, 'bad');
     if (document.activeElement) document.activeElement.blur();
-    S.player = { name, nick, avatar: av, id: uid(), age, email, phone, guardian, accepted: new Date().toISOString() }; save(); sync(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
+    S.player = { name, nick, avatar: av, id: uid(), age, email, phone, guardian, accepted: new Date().toISOString() }; startPixel(S.player); trackRegistration(); save(); sync(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
   };
 }
 
@@ -696,6 +697,7 @@ async function eraseData(btn) {
   }
   try { localStorage.removeItem(KEY); localStorage.removeItem('vx.vid'); localStorage.removeItem('vx.audio'); } catch (e) { }
   document.cookie = BK + '=;max-age=0;path=/;SameSite=Lax';
+  clearPixel();
   try { sessionStorage.setItem('vx.erased', '1'); } catch (e) { }
   location.reload();
 }
@@ -788,6 +790,7 @@ document.addEventListener('wheel', e => {
     const a = new Arena(); await a.init(k => { loaded = k; }, myCar()); a.region = region; arena = a;
   } catch (e) { console.warn('sem 3D', e); document.body.classList.add('no3d'); }
   loaded = 1;
+  startPixel(S.player);
   if (S.player) goPick(); else show('signup');
   try { if (sessionStorage.getItem('vx.erased')) { sessionStorage.removeItem('vx.erased'); toast('Seus dados foram apagados.', 4000, 'ok'); } } catch (e) { }
   await new Promise(r => setTimeout(r, Math.max(0, 3000 - (performance.now() - t0))));
