@@ -4,6 +4,8 @@ import { manualHud, photoManual } from './manual.js';
 import { Bench } from './detail.js';
 import { CABIN } from './cabin.js';
 import { imgKey } from './detail.js';
+import { Audio_ } from './audio.js';
+import { LEGAL, LEGAL_NAMES } from './legal.js';
 
 const API = 'api/index.php';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -103,8 +105,8 @@ const myCar = () => owned().includes(S.car) && CARS[S.car] ? S.car : 'corvette';
 /* o progresso vive no navegador: guarda em localStorage e, de reserva, num cookie (alguns celulares limpam um e mantem o outro) */
 var BK = 'vxbk';
 function bkRead() { try { const m = document.cookie.match(new RegExp('(?:^|; )' + BK + '=([^;]*)')); return m ? JSON.parse(decodeURIComponent(escape(atob(m[1])))) : null; } catch (e) { return null; } }
-function bkWrite(s) { try { document.cookie = BK + '=' + btoa(unescape(encodeURIComponent(JSON.stringify(s)))) + ';max-age=31536000;path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); } catch (e) { } }
-var storeOk = true;
+function bkWrite(s) { try { if (s.player) { const { email, phone, guardian, ...p } = s.player; s = { ...s, player: p }; } document.cookie = BK + '=' + btoa(unescape(encodeURIComponent(JSON.stringify(s)))) + ';max-age=31536000;path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); } catch (e) { } }
+var storeOk = true, erasing = false;
 function load() {
   const base = { v: 2, player: null, xp: 0, hearts: true, progress: {}, medals: {}, streak: { last: '', count: 0 } };
   let j = null;
@@ -116,6 +118,7 @@ function load() {
   return base;
 }
 const save = () => {
+  if (erasing) return;
   try { localStorage.setItem(KEY, JSON.stringify(S)); storeOk = localStorage.getItem(KEY) !== null; } catch (e) { storeOk = false; }
   bkWrite(S);
   if (!storeOk) warnStore();
@@ -144,12 +147,12 @@ function uid() { return (crypto.randomUUID ? crypto.randomUUID() : 'x' + Math.ra
 try { SYNC.vid = localStorage.getItem('vx.vid') || ''; if (!SYNC.vid) { SYNC.vid = uid(); localStorage.setItem('vx.vid', SYNC.vid); } } catch (e) { SYNC.vid = SYNC.vid || uid(); }
 function syncTick() { const n = Date.now(); if (!document.hidden) SYNC.secs += Math.min(10, (n - SYNC.t) / 1000); SYNC.t = n; }
 function sync(play) {
-  if (!SYNC.on) return;
+  if (!SYNC.on || erasing) return;
   syncTick();
   const pl = S.player, body = { sid: SYNC.sid, vid: SYNC.vid, secs: Math.round(SYNC.secs), dev: matchMedia('(pointer:coarse)').matches ? 'm' : 'd' };
   if (pl) {
-    if (!pl.id) { pl.id = uid(); save(); }
-    body.player = { id: pl.id, name: pl.name, nick: pl.nick, avatar: pl.avatar, xp: S.xp, streak: S.streak.count, medals: Object.keys(S.medals).length, phases: Object.fromEntries(Object.entries(S.progress).filter(([, v]) => v.done).map(([k, v]) => [k, v.stars || 1])) };
+    if (!pl.id || !pl.synced) { pl.id = pl.id || uid(); pl.synced = true; save(); }
+    body.player = { id: pl.id, name: pl.name, nick: pl.nick, email: pl.email || '', phone: pl.phone || '', age: pl.age || '', guardian: pl.guardian || '', avatar: pl.avatar, xp: S.xp, streak: S.streak.count, medals: Object.keys(S.medals).length, phases: Object.fromEntries(Object.entries(S.progress).filter(([, v]) => v.done).map(([k, v]) => [k, v.stars || 1])) };
   }
   if (play) body.play = play;
   try { fetch(API + '?r=ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).then(r => { if (r.status === 404 || r.status === 405) SYNC.on = false; }).catch(() => { }); } catch (e) { }
@@ -179,23 +182,31 @@ function buy(pid, phase) { const p = prod(pid); if (!p.buy) return; track(pid, p
 /* ---------- ui basica ---------- */
 /* aplicacao manual em andamento (painel + cancelamento da foto) */
 let man = null;
-function manClose() { if (!man) return; man.hud.close(); man.cancel?.(); man = null; $$('.photo').forEach(e => { e.style.paddingBottom = ''; }); if (arena) arena.frame(); }
+function manClose() { Audio_.stop(); if (!man) return; man.hud.close(); man.cancel?.(); man = null; $$('.photo').forEach(e => { e.style.paddingBottom = ''; }); if (arena) arena.frame(); }
 const hudBottom = () => { const e = $('#s-' + document.body.dataset.screen + ' .shelf-wrap'); return e ? innerHeight - e.getBoundingClientRect().top + 6 : 90; };
 /* aplica no carro: automatico (camera passeia) ou manual (o jogador pinta) */
+const loopOf = sim => { const p = window.VX && window.VX.byId[sim]; return sim === 'jet' ? 'jet' : p ? (p.tool === 'foam' ? 'foam' : p.fx === 'jet' ? 'jet' : p.tool) : 'spray'; };
+/* automatico: o som toca durante todo o passeio; manual: so enquanto o dedo ou o mouse esta apertado */
+async function withSound(kind, job) { Audio_.loop(kind); try { return await job; } finally { Audio_.stop(); } }
+let rubKind = '';
+addEventListener('pointerdown', e => { if (man && rubKind && !e.target.closest('#man')) Audio_.loop(rubKind); });
+addEventListener('pointerup', () => { if (man) Audio_.stop(); });
+addEventListener('pointercancel', () => { if (man) Audio_.stop(); });
 async function applyCar(simId, pid, phase, forceManual, where) {
-  if (!forceManual && !S.manual) return arena.sweep(simId, pid, phase);
+  if (!forceManual && !S.manual) return withSound(loopOf(simId), arena.sweep(simId, pid, phase));
   manClose();
   const name = prod(pid).name, hud = manualHud(name, { bottom: hudBottom(), nozzle: simId === 'jet' }), mine = man = { hud };
+  rubKind = loopOf(simId);
   const done = arena.manual(simId, pid, phase, name, hud, where); arena.frame();
   const how = await done;
   if (man !== mine) return new Promise(() => { });
   manClose();
-  if (how === 'auto') return arena.sweep(simId, pid, phase);
+  if (how === 'auto') return withSound(rubKind, arena.sweep(simId, pid, phase));
 }
 /* mesma coisa nas fotos do interior */
 async function applyPhoto(b, i, last, pid, forceManual) {
-  if (!forceManual && !S.manual) return b.apply(i, last);
-  manClose();
+  if (!forceManual && !S.manual) return withSound('glove', b.apply(i, last));
+  manClose(); rubKind = 'glove';
   if (b.is3d) {
     const hud = manualHud(prod(pid).name, { bottom: hudBottom(), car: false }), mine = man = { hud };
     const r = b.manual(i, last, prod(pid).name, hud); mine.cancel = r.cancel;
@@ -225,7 +236,7 @@ function show(id) {
 }
 let toastT = 0;
 function toast(msg, ms = 2400, kind = '') { const t = $('#toast'); t.textContent = msg; t.className = 'on ' + kind; clearTimeout(toastT); toastT = setTimeout(() => t.className = '', ms); }
-function modal(html, cls = '') { const m = $('#modal'); $('#mbox').className = 'mbox ' + cls; $('#mbox').innerHTML = html; m.hidden = false; modalOpen = true; requestAnimationFrame(() => m.classList.add('on')); const f = $('#mbox [data-focus]'); if (f) f.focus(); }
+function modal(html, cls = '') { const m = $('#modal'); $('#mbox').className = 'mbox ' + cls; $('#mbox').style.cssText = ''; $('#mbox').innerHTML = html; m.hidden = false; modalOpen = true; requestAnimationFrame(() => m.classList.add('on')); const f = $('#mbox [data-focus]'); if (f) f.focus(); }
 function closeModal() { const m = $('#modal'); m.classList.remove('on'); modalOpen = false; setTimeout(() => { if (!modalOpen) m.hidden = true; }, 200); }
 const avatar = (n = S.player, big = false) => `<span class="av${big ? ' big' : ''}" style="background:${AV[n.avatar % AV.length]}">${esc((n.nick || n.name || '?').trim().charAt(0).toUpperCase())}</span>`;
 const stars = (n, max = 3) => Array.from({ length: max }, (_, i) => `<i class="star${i < n ? ' on' : ''}"></i>`).join('');
@@ -264,6 +275,7 @@ function splashEl(k1, k2, kind, sub) {
 const splashPct = (el, k) => { const b = $('.sp-bar i', el), t = $('.sp-bar span', el); if (b) { b.style.width = (k * 100) + '%'; t.textContent = Math.round(k * 100) + '%'; } };
 function splashOut(el, res) { el.classList.add('out'); splashT = setTimeout(() => { el.className = ''; res(); }, 380); }
 function splash(k1, k2, kind = '', ms = 1200, sub = '') {
+  Audio_.play('whoosh');
   return new Promise(res => {
     const el = splashEl(k1, k2, kind, sub), t0 = performance.now();
     (function tick(now) {
@@ -281,14 +293,24 @@ function confetti() {
 
 /* ---------- cadastro ---------- */
 function buildSignup() {
-  let av = 0; const box = $('#avatars');
+  let av = 0; const box = $('#avatars'), form = $('#signup'), F = form.elements;
+  /* menor de 12: pede o contato do responsavel e a autorizacao, e nao coleta o contato da crianca */
+  const ageUI = () => {
+    const kid = F.age.value === 'crianca';
+    $('#guardianBox').hidden = !kid; $('#contactBox').hidden = kid; $('#teenNote').hidden = F.age.value !== 'adolescente';
+    F.guardian.required = F.gemail.required = F.gok.required = kid; F.email.required = !kid;
+  };
+  F.age.onchange = ageUI; ageUI();
   box.innerHTML = AV.map((c, i) => `<button type="button" class="avopt${i === 0 ? ' on' : ''}" data-i="${i}" style="background:${c}" aria-label="Avatar ${i + 1}"></button>`).join('');
   box.onclick = e => { const b = e.target.closest('.avopt'); if (!b) return; av = +b.dataset.i; $$('.avopt', box).forEach(x => x.classList.toggle('on', x === b)); };
   $('#signup').onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
     const name = String(f.get('name')).trim(), nick = String(f.get('nick')).trim(); if (!name || !nick) return;
+    const age = String(f.get('age')), kid = age === 'crianca';
+    const email = String(f.get(kid ? 'gemail' : 'email') || '').trim(), phone = kid ? '' : String(f.get('phone') || '').trim(), guardian = kid ? String(f.get('guardian') || '').trim() : '';
+    if (kid && !guardian) return toast('Informe o nome do responsável.', 2600, 'bad');
     if (document.activeElement) document.activeElement.blur();
-    S.player = { name, nick, avatar: av, id: uid() }; save(); sync(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
+    S.player = { name, nick, avatar: av, id: uid(), age, email, phone, guardian, accepted: new Date().toISOString() }; save(); sync(); goPick(); toast('Bem-vindo à garagem, ' + nick + '!');
   };
 }
 
@@ -314,7 +336,7 @@ let carFrom = 'garage';
 async function openCar(id) {
   if (!owned().includes(id)) return toast('Vença a fase ' + phaseOf(id) + ' para desbloquear o ' + VEHICLES[id].short + '.', 2400);
   carFrom = document.body.dataset.screen; choice = id; if (CARS[id]) { S.car = id; save(); } selT++;
-  $('#carName').textContent = VEHICLES[id].name; show('car');
+  $('#carName').textContent = VEHICLES[id].name; show('car'); Audio_.play('engine');
   if (CARS[id]) await arena.use(id);
   if (document.body.dataset.screen === 'car' && choice === id) arena.showcase(BLUE, id);
 }
@@ -400,7 +422,7 @@ function fit(el) {
   let z = Math.max(.5, avail / h0 - .01); el.style.zoom = z.toFixed(3);
   for (let k = 0; k < 6 && el.getBoundingClientRect().height > avail && z > .5; k++) { z = Math.max(.5, z - .04); el.style.zoom = z.toFixed(3); }
 }
-const FITS = ['#lessonCard', '#quizCard', '#resultCard', '#s-signup .hero', '#mbox'];
+const FITS = ['#lessonCard', '#quizCard', '#resultCard', '#mbox:not(.legaldoc)'];
 let fitT = 0; const fitSoon = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => FITS.forEach(s => fit($(s)))); };
 new MutationObserver(fitSoon).observe(document.body, { childList: true, subtree: true, characterData: true });
 addEventListener('resize', fitSoon);
@@ -494,7 +516,7 @@ function choose(id) {
   /* passo livre (ex.: Strike ou Izer, Delet no pneu seco): pode vir antes, desde que so passe por cima de outros livres */
   const ix = p.steps.findIndex((s, i) => i > run.step && (s.p === id || (s.alt || []).includes(id)));
   if (ix > run.step && p.steps.slice(run.step, ix).every(s => s.free)) { const [mv] = p.steps.splice(ix, 1); p.steps.splice(run.step, 0, mv); renderPlay(); return correct(mv, pr); }
-  run.errors++;
+  run.errors++; Audio_.play('bad');
   const w = p.wrong.find(x => x.p === id);
   const why = idx > run.step ? (p.early && p.early[id]) || pr.name + ' faz parte desta fase, mas vem mais adiante. Pense no que precisa vir antes.' : w ? w.why : 'Esse não é indicado para este problema.';
   if (S.hearts) run.hearts = Math.max(0, run.hearts - 1);
@@ -504,12 +526,12 @@ function choose(id) {
   modal(`<p class="eyebrow bad">Ainda não</p><h2>${esc(pr.name)}</h2><p class="body">${esc(why)}</p><button class="btn big" data-act="closeModal" data-focus><span>Entendi</span></button>`, 'err');
 }
 function finishWash() {
-  run.ended = true; renderPlay();
+  run.ended = true; renderPlay(); Audio_.play('clean');
   if (arena) { if (run.mode === '3d') { arena.clean(); arena.word('LIMPO!', GREEN); arena.celebrate(); } else if (!inCab(run.phase.model)) arena.word('LIMPO!', GREEN); else toast('LIMPO!', 2200, 'ok'); }
   const r = run; setTimeout(() => { if (run === r && r.ended) startQuiz(); }, 2500);
 }
 async function correct(st, pr) {
-  const r = run; r.busy = true; r.doing = 'Aplicando ' + pr.name; r.xp += XP_STEP; r.step++; const last = r.step >= r.phase.steps.length;
+  Audio_.play('ok'); const r = run; r.busy = true; r.doing = 'Aplicando ' + pr.name; r.xp += XP_STEP; r.step++; const last = r.step >= r.phase.steps.length;
   const gl = r.phase.steps[r.step] && r.phase.steps[r.step].p === 't-luva' && !last;
   toast(pr.name + ' · certo! +' + XP_STEP + ' XP' + (gl ? ' · agora pegue a luva de microfibra' : ''), gl ? 3200 : 2000, 'ok'); renderPlay();
   if (r.mode === '3d') {
@@ -539,6 +561,7 @@ async function rinse() {
   if (r.step >= r.phase.steps.length) finishWash(); else renderPlay();
 }
 function out() {
+  Audio_.play('lose');
   modal(`<p class="eyebrow bad">Acabaram as vidas</p><h2>Tenta de novo</h2><p class="body">Sem limite de tentativas. Releia o briefing e jogue outra vez. No seu perfil dá para jogar sem vidas.</p>
     <div class="actions"><button class="btn out" data-act="relesson"><span>Reler</span></button><button class="btn" data-act="retry" data-focus><span>Tentar de novo</span></button></div>`, 'err');
 }
@@ -553,7 +576,7 @@ function renderQuiz() {
 }
 function answer(k) {
   const p = run.phase, q = p.quiz[run.qi]; if ($('#quizCard').dataset.done) return; $('#quizCard').dataset.done = '1';
-  const ok = k === q.a; if (ok) { run.quizOk++; run.xp += XP_QUIZ; }
+  const ok = k === q.a; Audio_.play(ok ? 'ok' : 'bad'); if (ok) { run.quizOk++; run.xp += XP_QUIZ; }
   $$('#quizCard .opt').forEach((b, i) => { b.disabled = true; b.classList.toggle('right', i === q.a); b.classList.toggle('wrong', i === k && !ok); });
   const last = run.qi === p.quiz.length - 1;
   $('#qfb').innerHTML = `<p class="${ok ? 'ok' : 'bad'}"><b>${ok ? 'Isso! +' + XP_QUIZ + ' XP' : 'Quase.'}</b> ${ok ? '' : 'A resposta certa é “' + esc(q.o[q.a]) + '”.'}${q.src ? ` <small>Fonte: ${esc(q.src)}</small>` : ''}</p><button class="btn big" data-act="quizNext" data-focus><span>${last ? 'Ver resultado' : 'Continuar'}</span></button>`;
@@ -572,6 +595,7 @@ function finish() {
 }
 function renderResult(st, bonus, newM) {
   if (st >= 2 || newM.length) setTimeout(confetti, 250);
+  Audio_.play('win'); if (run.won) setTimeout(() => Audio_.play('engine'), 800);
   const p = run.phase, hasNext = run.i + 1 < C.phases.length;
   const photo = run.mode !== '3d';
   $('#rPhoto').hidden = !photo || inCab(p.model);
@@ -649,15 +673,42 @@ function sheet(id) {
 function profile() {
   modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="prof">${avatar(S.player, true)}<div><h2>${esc(S.player.nick)}</h2><p class="muted">${esc(S.player.name)} · Nível ${level()} · ${S.streak.count} ${S.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</p><div class="pbar"><i style="width:${S.xp % 100}%"></i></div><small class="muted">${S.xp % 100}/100 XP para o nível ${level() + 1}</small></div></div>
     <label class="sw"><input type="checkbox" id="optHearts" ${S.hearts ? 'checked' : ''}><span></span><div><b>Vidas</b><small>Cada erro tira uma. Desligue para jogar sem pressão.</small></div></label>
-    <p class="legal">Seus dados ficam só neste navegador.</p><p class="legal">Modelos 3D: “Corvette Stingray” por Harri3D (CC BY 4.0), “2023 McLaren Artura” (CC BY 4.0) “2023 Ferrari 296 GTS” e “2021 Ram 1500 TRX” (CC BY-NC-SA 4.0) por Ddiaz Design, “Lamborghini Temerario” por Anatolian Studios (CC BY 4.0), adaptados para o jogo. Marcas e imagens pertencem aos seus titulares.</p>
-    <div class="actions"><button class="btn out" data-act="reset"><span>Apagar progresso e trocar de jogador</span></button></div>`);
+    <div class="snd"><label class="sw"><input type="checkbox" data-snd="music" ${Audio_.pref.music ? 'checked' : ''}><span></span><div><b>Música</b></div></label><label class="sw"><input type="checkbox" data-snd="sfx" ${Audio_.pref.sfx ? 'checked' : ''}><span></span><div><b>Efeitos</b></div></label></div>
+    <p class="legal">${SYNC.on ? 'Seu cadastro e progresso são enviados à Vonixx.' : 'Seus dados ficam só neste navegador.'} ${legalLinks()}</p><p class="legal">Modelos 3D: “Corvette Stingray” por Harri3D (CC BY 4.0), “2023 McLaren Artura” (CC BY 4.0) “2023 Ferrari 296 GTS” e “2021 Ram 1500 TRX” (CC BY-NC-SA 4.0) por Ddiaz Design, “Lamborghini Temerario” por Anatolian Studios (CC BY 4.0), adaptados para o jogo. Marcas e imagens pertencem aos seus titulares.</p>
+    <button class="btn big danger" data-act="erase"><span>Apagar meus dados</span></button>`);
 }
+const legalLinks = () => Object.entries(LEGAL_NAMES).map(([k, n]) => `<button type="button" class="lk" data-legal="${k}">${n}</button>`).join(' · ');
+function legal(k) {
+  modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="doc">${LEGAL[k]}</div><button class="btn big" data-act="closeModal"><span>Fechar</span></button>`, 'wide legaldoc');
+  $('#mbox').scrollTop = 0;
+}
+function askErase() {
+  modal(`<p class="eyebrow bad">Apagar meus dados</p><h2>Apagar tudo de verdade?</h2><p class="body">Seu cadastro, progresso, XP, medalhas e carros serão excluídos${SYNC.on || S.player?.synced ? ' deste aparelho e do servidor da Vonixx' : ' deste aparelho'}. Não dá para desfazer.</p><div class="actions"><button class="btn danger" data-act="eraseYes"><span>Sim, apagar</span></button><button class="btn out" data-act="closeModal" data-focus><span>Cancelar</span></button></div>`, 'err');
+}
+/* primeiro apaga no servidor; so limpa o aparelho se der certo, senao o identificador se perde e nao da para tentar de novo */
+async function eraseData(btn) {
+  if (erasing) return; erasing = true; btn.disabled = true;
+  if (SYNC.on || S.player?.synced) {
+    try {
+      const r = await fetch(API + '?r=forget', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.player?.id || '', vid: SYNC.vid }) });
+      if ((await r.json()).ok !== true) throw 0;
+    } catch (e) { erasing = false; btn.disabled = false; return toast('Não foi possível apagar no servidor. Confira a internet e tente de novo.', 5000, 'bad'); }
+  }
+  try { localStorage.removeItem(KEY); localStorage.removeItem('vx.vid'); localStorage.removeItem('vx.audio'); } catch (e) { }
+  document.cookie = BK + '=;max-age=0;path=/;SameSite=Lax';
+  try { sessionStorage.setItem('vx.erased', '1'); } catch (e) { }
+  location.reload();
+}
+/* apagou em outra aba: esta tambem recomeca, sem regravar os dados */
+addEventListener('storage', e => { if (e.key === KEY && e.newValue === null) { erasing = true; location.reload(); } });
 function medals() {
   modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><h2>Medalhas</h2><div class="medalgrid">${MEDALS.map(m => `<div class="medal${S.medals[m.id] ? ' on' : ''}"><i class="ic medal"></i><b>${esc(m.name)}</b><small>${esc(m.how)}</small></div>`).join('')}</div>`);
 }
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', async e => {
+  if (e.target.closest('button, .item') && !e.target.closest('.opt, #s-play .item')) Audio_.play('click');
+  const lg = e.target.closest('[data-legal]'); if (lg) { e.preventDefault(); legal(lg.dataset.legal); return; }
   const inf = e.target.closest('[data-info]'); if (inf) { e.stopPropagation(); sheet(inf.dataset.info); return; }
   const cb = e.target.closest('[data-car]'); if (cb) { openCar(cb.dataset.car); return; }
   const card = e.target.closest('[data-card]'); if (card) { const i = +card.dataset.card; select(i, true); phaseSheet(i); return; }
@@ -694,10 +745,11 @@ document.addEventListener('click', async e => {
     case 'leave': goGarage(run ? run.i : undefined); break;
     case 'mode': S.manual = a.dataset.m === '1'; save(); if (run) renderPlay(); toast(S.manual ? 'Manual: no próximo produto, você aplica.' : 'Automática: a câmera aplica sozinha.', 2200); break;
     case 'labApply': labApply(a.dataset.id); break;
-    case 'reset': if (confirm('Apagar seu progresso neste navegador?')) { localStorage.removeItem(KEY); S = load(); closeModal(); show('signup'); } break;
+    case 'erase': askErase(); break;
+    case 'eraseYes': eraseData(a); break;
   }
 });
-document.addEventListener('change', e => { if (e.target.id === 'optHearts') { S.hearts = e.target.checked; save(); if (run && $('#s-play').classList.contains('on')) renderPlay(); } });
+document.addEventListener('change', e => { if (e.target.dataset?.snd) Audio_.set(e.target.dataset.snd, e.target.checked); if (e.target.id === 'optHearts') { S.hearts = e.target.checked; save(); if (run && $('#s-play').classList.contains('on')) renderPlay(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && modalOpen) closeModal();
   if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -728,7 +780,7 @@ document.addEventListener('wheel', e => {
   })();
   try { C = await loadContent(); } catch (e) { el.remove(); document.body.insertAdjacentHTML('beforeend', '<p class="fatal">Não foi possível carregar o conteúdo do jogo.</p>'); return; }
   if (!C.offline) { /* ha servidor: o jogo manda acessos, tempo e progresso para o painel da Vonixx */
-    SYNC.on = true; const lg = $('#signup .legal'); if (lg) lg.innerHTML = 'Seu nome, apelido e progresso são enviados à <b>Vonixx</b> para o ranking e as estatísticas do jogo.';
+    SYNC.on = true; const lg = $('#dataNote'); if (lg) lg.innerHTML = 'Seu cadastro e progresso são enviados à <b>Vonixx</b> para identificar você, o ranking e as estatísticas do jogo. Você pode apagar tudo quando quiser.';
     sync();
   }
   P = Object.fromEntries(C.products.map(p => [p.id, p]));
@@ -737,6 +789,7 @@ document.addEventListener('wheel', e => {
   } catch (e) { console.warn('sem 3D', e); document.body.classList.add('no3d'); }
   loaded = 1;
   if (S.player) goPick(); else show('signup');
+  try { if (sessionStorage.getItem('vx.erased')) { sessionStorage.removeItem('vx.erased'); toast('Seus dados foram apagados.', 4000, 'ok'); } } catch (e) { }
   await new Promise(r => setTimeout(r, Math.max(0, 3000 - (performance.now() - t0))));
   cancelAnimationFrame(splashRaf); splashPct(el, 1); splashOut(el, () => { });
   if (arena && !window.__nowarm) arena.warm(owned());

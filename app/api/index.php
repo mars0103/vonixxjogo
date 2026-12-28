@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-/* Garagem Vonixx · API (PHP 8 + SQLite). Publica: content, click, ping. Admin (sessao + CSRF): login, me, logout, products, product, phases, phase, stats, overview, players, player_delete, password, upload. */
+/* Garagem Vonixx · API (PHP 8 + SQLite). Publica: content, click, ping, forget. Admin (sessao + CSRF): login, me, logout, products, product, phases, phase, stats, overview, players, player_delete, password, upload. */
 
 const ROOT = __DIR__ . '/..';
 const DATA = ROOT . '/data';
@@ -34,7 +34,11 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS sessions(sid TEXT PRIMARY KEY, vid TEXT, pid TEXT, dev TEXT, start INTEGER, last INTEGER, secs INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS plays(id INTEGER PRIMARY KEY AUTOINCREMENT, pid TEXT, phase INTEGER, kind TEXT, ts INTEGER, stars INTEGER, errors INTEGER, secs INTEGER, quiz INTEGER);
       CREATE TABLE IF NOT EXISTS hits(ip TEXT, ts INTEGER);
+      CREATE TABLE IF NOT EXISTS forgotten(id TEXT PRIMARY KEY, ts INTEGER);
       CREATE INDEX IF NOT EXISTS i_sess_start ON sessions(start); CREATE INDEX IF NOT EXISTS i_plays_pid ON plays(pid,phase,kind);');
+    /* bancos criados antes do cadastro com contato */
+    $cols = array_column($pdo->query('PRAGMA table_info(players)')->fetchAll(), 'name');
+    foreach (['email', 'phone', 'age', 'guardian'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE players ADD COLUMN $c TEXT DEFAULT ''");
     if ((int)$pdo->query('SELECT COUNT(*) c FROM products')->fetch()['c'] === 0) seed($pdo);
     if ((int)$pdo->query('SELECT COUNT(*) c FROM admins')->fetch()['c'] === 0) {
         $pw = rtrim(strtr(base64_encode(random_bytes(12)), '+/', 'Aa'), '=');
@@ -59,6 +63,19 @@ function ipHash(): string { return substr(hash('sha256', ($_SERVER['REMOTE_ADDR'
 function body(): array { $r = json_decode((string)file_get_contents('php://input'), true); return is_array($r) ? $r : []; }
 function imgUrl(?string $img): ?string { if (!$img) return null; return str_starts_with($img, 'uploads/') ? $img : '../assets/prod/' . $img; }
 function str($v, int $max = 2000): string { return mb_substr(trim((string)$v), 0, $max); }
+
+/* exclusao de verdade: apaga a pessoa, as partidas e os acessos. Fica so o identificador aleatorio, para nada recriar o cadastro. */
+function forget(PDO $pdo, string $id, string $vid = ''): void {
+    $pdo->exec('PRAGMA secure_delete=ON');
+    $pdo->beginTransaction();
+    if ($id !== '') {
+        foreach (['players' => 'id', 'plays' => 'pid', 'sessions' => 'pid'] as $t => $c) $pdo->prepare("DELETE FROM $t WHERE $c=?")->execute([$id]);
+        $pdo->prepare('INSERT OR IGNORE INTO forgotten(id,ts) VALUES(?,?)')->execute([$id, time()]);
+    }
+    if ($vid !== '') $pdo->prepare('DELETE FROM sessions WHERE vid=?')->execute([$vid]);
+    $pdo->commit();
+    $pdo->exec('PRAGMA wal_checkpoint(TRUNCATE)');
+}
 
 /* ---------- sessao admin ---------- */
 function session(): void {
@@ -180,11 +197,17 @@ case 'ping': {
     $dev = ($b['dev'] ?? '') === 'm' ? 'm' : 'd'; $secs = max(0, min(14400, (int)($b['secs'] ?? 0)));
     $pl = is_array($b['player'] ?? null) ? $b['player'] : null; $pid = null;
     if ($pl && preg_match('/^[A-Za-z0-9\-]{6,40}$/', (string)($pl['id'] ?? ''))) {
+        $gone = $pdo->prepare('SELECT 1 FROM forgotten WHERE id=?'); $gone->execute([(string)$pl['id']]); if ($gone->fetch()) out(['ok' => true]);
         $pid = (string)$pl['id']; $ph = [];
         foreach ((is_array($pl['phases'] ?? null) ? $pl['phases'] : []) as $k => $v) { if (count($ph) < 40 && (int)$k > 0) $ph[(string)(int)$k] = max(1, min(3, (int)$v)); }
         $pdo->prepare('INSERT INTO players(id,name,nick,avatar,xp,streak,medals,phases,done,stars,dev,created,last_seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(id) DO UPDATE SET name=excluded.name,nick=excluded.nick,avatar=excluded.avatar,xp=excluded.xp,streak=excluded.streak,medals=excluded.medals,phases=excluded.phases,done=excluded.done,stars=excluded.stars,dev=excluded.dev,last_seen=excluded.last_seen')
           ->execute([$pid, str($pl['name'] ?? '', 40), str($pl['nick'] ?? '', 24), max(0, min(20, (int)($pl['avatar'] ?? 0))), max(0, min(1000000, (int)($pl['xp'] ?? 0))), max(0, min(10000, (int)($pl['streak'] ?? 0))), max(0, min(100, (int)($pl['medals'] ?? 0))), json_encode((object)$ph), count($ph), array_sum($ph), $dev, $now, $now]);
+        $email = str($pl['email'] ?? '', 120); if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $email = '';
+        $phone = str(preg_replace('/[^0-9+() \-]/', '', (string)($pl['phone'] ?? '')), 20);
+        $age = in_array($pl['age'] ?? '', ['crianca', 'adolescente', 'adulto'], true) ? $pl['age'] : '';
+        /* valor vazio nao apaga o que ja estava salvo (a copia de reserva do navegador nao guarda contato) */
+        $pdo->prepare("UPDATE players SET email=COALESCE(NULLIF(?,''),email), phone=COALESCE(NULLIF(?,''),phone), age=COALESCE(NULLIF(?,''),age), guardian=COALESCE(NULLIF(?,''),guardian) WHERE id=?")->execute([$email, $phone, $age, str($pl['guardian'] ?? '', 60), $pid]);
     }
     $pdo->prepare('INSERT INTO sessions(sid,vid,pid,dev,start,last,secs) VALUES(?,?,?,?,?,?,?) ON CONFLICT(sid) DO UPDATE SET last=excluded.last, secs=MAX(secs,excluded.secs), pid=COALESCE(excluded.pid,pid)')
         ->execute([$sid, $vid, $pid, $dev, $now, $now, $secs]);
@@ -192,6 +215,13 @@ case 'ping': {
     if ($pp && $pid && in_array($pp['kind'] ?? '', ['start', 'done'], true) && (int)($pp['phase'] ?? 0) > 0) {
         $pdo->prepare('INSERT INTO plays(pid,phase,kind,ts,stars,errors,secs,quiz) VALUES(?,?,?,?,?,?,?,?)')->execute([$pid, (int)$pp['phase'], $pp['kind'], $now, max(0, min(3, (int)($pp['stars'] ?? 0))), max(0, min(50, (int)($pp['errors'] ?? 0))), max(0, min(7200, (int)($pp['secs'] ?? 0))), max(0, min(20, (int)($pp['quiz'] ?? 0)))]);
     }
+    out(['ok' => true]);
+}
+case 'forget': {
+    /* pedido do proprio jogador: o identificador aleatorio so existe no navegador dele */
+    if ($m !== 'POST') fail('Metodo invalido', 405);
+    $b = body(); $ok = fn(string $v) => preg_match('/^[A-Za-z0-9\-]{6,40}$/', $v) ? $v : '';
+    forget($pdo, $ok(str($b['id'] ?? '', 40)), $ok(str($b['vid'] ?? '', 40)));
     out(['ok' => true]);
 }
 case 'overview': {
@@ -231,14 +261,13 @@ case 'overview': {
 case 'players': {
     admin(false);
     $rows = []; foreach ($pdo->query('SELECT p.*, COALESCE((SELECT SUM(secs) FROM sessions s WHERE s.pid=p.id),0) secs, (SELECT COUNT(*) FROM sessions s WHERE s.pid=p.id) visits FROM players p ORDER BY xp DESC, done DESC, last_seen DESC LIMIT 2000') as $x)
-      $rows[] = ['id' => $x['id'], 'name' => $x['name'], 'nick' => $x['nick'], 'avatar' => (int)$x['avatar'], 'xp' => (int)$x['xp'], 'level' => intdiv((int)$x['xp'], 100) + 1, 'streak' => (int)$x['streak'], 'medals' => (int)$x['medals'], 'phases' => json_decode($x['phases'] ?: '{}', true), 'done' => (int)$x['done'], 'stars' => (int)$x['stars'], 'dev' => $x['dev'], 'created' => (int)$x['created'], 'last' => (int)$x['last_seen'], 'secs' => (int)$x['secs'], 'visits' => (int)$x['visits']];
+      $rows[] = ['id' => $x['id'], 'name' => $x['name'], 'nick' => $x['nick'], 'email' => (string)$x['email'], 'phone' => (string)$x['phone'], 'age' => (string)$x['age'], 'guardian' => (string)$x['guardian'], 'avatar' => (int)$x['avatar'], 'xp' => (int)$x['xp'], 'level' => intdiv((int)$x['xp'], 100) + 1, 'streak' => (int)$x['streak'], 'medals' => (int)$x['medals'], 'phases' => json_decode($x['phases'] ?: '{}', true), 'done' => (int)$x['done'], 'stars' => (int)$x['stars'], 'dev' => $x['dev'], 'created' => (int)$x['created'], 'last' => (int)$x['last_seen'], 'secs' => (int)$x['secs'], 'visits' => (int)$x['visits']];
     out(['players' => $rows, 'phases' => (int)$pdo->query('SELECT COUNT(*) FROM phases WHERE active=1')->fetch(PDO::FETCH_NUM)[0]]);
 }
 case 'player_delete': {
     admin(true); if ($m !== 'POST') fail('Metodo invalido', 405);
     $id = str(body()['id'] ?? '', 40);
-    foreach (['players' => 'id', 'plays' => 'pid'] as $t => $c) $pdo->prepare("DELETE FROM $t WHERE $c=?")->execute([$id]);
-    $pdo->prepare('UPDATE sessions SET pid=NULL WHERE pid=?')->execute([$id]);
+    forget($pdo, $id);
     out(['ok' => true]);
 }
 case 'stats': {

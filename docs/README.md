@@ -24,8 +24,8 @@ Também há `Vonixx-produtos-e-fases.pdf` (resumo de produtos e fases) e o [READ
 - O conteúdo (produtos, fases, lições, quiz) vem de uma API. Se a API não existir, o jogo usa `app/content.seed.json`.
 - A API incluída é PHP 8 + SQLite (`app/api/index.php`, um arquivo só), e o painel é `app/admin/index.html` (página única).
 - A API faz 3 coisas: entregar o conteúdo, contar cliques nos botões de compra e dar acesso ao painel (login, editar, estatísticas).
-- O progresso do jogador (nome, apelido, avatar, XP, fases) fica só no navegador (`localStorage`). Nada disso vai para o servidor.
-- O servidor guarda apenas: conteúdo editável, cliques (com hash do IP), tentativas de login e usuários do painel.
+- O progresso fica no navegador (`localStorage`). Com a API ativa, cadastro (nome, apelido, faixa etária, e-mail, telefone ou responsável) e progresso também vão para o servidor. "Apagar meus dados" remove dos dois (rota `forget`); backups do servidor precisam de rotina própria.
+- O servidor guarda: jogadores, acessos, partidas, conteúdo editável, cliques (com hash do IP), tentativas de login e usuários do painel.
 - 11 fases: 7 de lavagem externa, 3 de interior (dentro da Ram em 3D) e 1 de motor (foto).
 - 6 veículos na garagem (5 em 3D lavável, mais uma Honda Biz só de coleção). Cada fase vencida libera um.
 - Trocar o PHP por outra linguagem é simples: basta reproduzir os endpoints descritos em [03-PAINEL-E-API.md](03-PAINEL-E-API.md).

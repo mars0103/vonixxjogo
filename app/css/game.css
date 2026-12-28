@@ -330,3 +330,17 @@ body.no3d #app{background:url(../img/splash-v.webp?v=25) center/cover}
   .mbtns button{padding:6px 8px;font-size:.78rem;flex:1 1 40%}
   #warn{top:calc(var(--app-h,100vh)*.16)}
 }
+
+/* cadastro, textos legais, exclusao e som */
+#s-signup .hero{max-height:100%;overflow-y:auto;scrollbar-width:thin}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+form select{display:block;width:100%;margin-top:3px;padding:8px 10px;background:#000;border:0;border-bottom:2px solid var(--line);color:#fff;font:500 16px var(--body);border-radius:0}
+form label.ck{display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font:500 .82rem/1.35 var(--body);color:#d5d8de}
+form label.ck input{width:18px;height:18px;margin:0;flex:none}
+.lk{color:#fff;text-decoration:underline;font:inherit;text-transform:none;letter-spacing:0}
+#foot .lk{pointer-events:auto}
+.mbox.legaldoc{max-height:calc(var(--app-h,100dvh) - 28px);overflow-y:auto;touch-action:pan-y}
+.doc h2{margin:0 34px 10px 0;font-size:1.5rem}.doc p,.doc ul{margin:8px 0;color:#d5d8de;font-size:.92rem}.doc ul{padding-left:20px}
+.btn.danger{background:#c81e1e;color:#fff}.btn.big.danger{margin-top:14px}
+.tabs button.erase{margin-left:8px;background:#c81e1e;color:#fff}
+.snd{display:flex;gap:24px}.snd .sw{margin:4px 0}
