@@ -14,7 +14,7 @@
 <!-- celular: pede para virar e roda o jogo em 16:9 -->
 <script>if(window===top&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900)location.replace('m.html'+location.search)</script>
 <script>(function(){var s=function(){document.documentElement.style.setProperty("--app-h",(window.visualViewport?window.visualViewport.height:innerHeight)+"px")};s();addEventListener("resize",s);if(window.visualViewport)visualViewport.addEventListener("resize",s);addEventListener("orientationchange",function(){setTimeout(s,250)})})();</script>
-<link rel="stylesheet" href="css/game.css?v=76">
+<link rel="stylesheet" href="css/game.css?v=77">
 </head>
 <body>
 <canvas id="gl" aria-label="Carro em 3D na garagem. Arraste para girar."></canvas>
@@ -48,9 +48,9 @@
           <label class="ck"><input type="checkbox" name="gok"><span>Sou o responsável e autorizo a participação e o uso destes dados no jogo.</span></label>
         </div>
         <fieldset><legend>Seu avatar</legend><div id="avatars"></div></fieldset>
-        <label class="ck"><input type="checkbox" name="terms" required><span>Li e aceito a <button type="button" class="lk" data-legal="privacy">Política de Privacidade</button> e o <button type="button" class="lk" data-legal="kids">Regulamento</button>.</span></label>
+        <label class="ck"><input type="checkbox" name="terms" required><span>Li e aceito a <a class="lk" href="privacidade.html" target="_blank">Política de Privacidade</a> e o <button type="button" class="lk" data-legal="kids">Regulamento</button>.</span></label>
         <button class="btn big" type="submit"><span>Entrar na garagem</span></button>
-        <p class="legal" id="dataNote">Seus dados ficam <b>só neste navegador</b>. Você pode apagar tudo quando quiser.</p>
+        <p class="legal" id="dataNote">Seus dados são armazenados em ambiente interno da <b>Vonixx</b> e usados para sua participação no jogo. Você pode apagar tudo quando quiser.</p>
       </form>
     </div>
   </section>
@@ -139,11 +139,11 @@
 
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<footer id="foot"><button type="button" class="lk" data-legal="privacy">Política de Privacidade</button> · <button type="button" class="lk" data-legal="kids">Regulamento para crianças e adolescentes</button> · <button type="button" class="lk" data-legal="lgpd">LGPD</button><br>Projeto educativo da Vonixx, desenvolvido por MARS Marketing Empresarial. Marcas e imagens pertencem aos seus titulares. Modelos 3D: <a href="https://sketchfab.com/3d-models/lamborghini-temerario-4b848fdaca2d44c29d961428e40d0ca2" target="_blank" rel="noopener">“Lamborghini Temerario”</a> (Anatolian Studios, CC BY 4.0), <a href="https://sketchfab.com/3d-models/2023-mclaren-artura-d393abd807f04d62b96b1bd82119b5d4" target="_blank" rel="noopener">“McLaren Artura”</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://sketchfab.com/3d-models/2021-ram-1500-trx-372fbf37230c46eca1997841bfaf0758" target="_blank" rel="noopener">“Ram 1500 TRX”</a> e <a href="https://sketchfab.com/3d-models/2023-ferrari-296-gts-9a596b9d09414adfad64fc1f5fd019f9" target="_blank" rel="noopener">“Ferrari 296 GTS”</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) por Ddiaz Design; <a href="https://sketchfab.com/3d-models/corvette-stingray-edabade6d6074197ba73a52809e398a4" target="_blank" rel="noopener">“Corvette Stingray”</a> por <a href="https://sketchfab.com/harrisondorn" target="_blank" rel="noopener">Harri3D</a>, otimizado para o jogo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
+<footer id="foot"><a class="lk" href="privacidade.html" target="_blank">Política de Privacidade</a> · <button type="button" class="lk" data-legal="kids">Regulamento para crianças e adolescentes</button><br>Projeto educativo da Vonixx, desenvolvido por MARS Marketing Empresarial. Marcas e imagens pertencem aos seus titulares. Modelos 3D: <a href="https://sketchfab.com/3d-models/lamborghini-temerario-4b848fdaca2d44c29d961428e40d0ca2" target="_blank" rel="noopener">“Lamborghini Temerario”</a> (Anatolian Studios, CC BY 4.0), <a href="https://sketchfab.com/3d-models/2023-mclaren-artura-d393abd807f04d62b96b1bd82119b5d4" target="_blank" rel="noopener">“McLaren Artura”</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://sketchfab.com/3d-models/2021-ram-1500-trx-372fbf37230c46eca1997841bfaf0758" target="_blank" rel="noopener">“Ram 1500 TRX”</a> e <a href="https://sketchfab.com/3d-models/2023-ferrari-296-gts-9a596b9d09414adfad64fc1f5fd019f9" target="_blank" rel="noopener">“Ferrari 296 GTS”</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) por Ddiaz Design; <a href="https://sketchfab.com/3d-models/corvette-stingray-edabade6d6074197ba73a52809e398a4" target="_blank" rel="noopener">“Corvette Stingray”</a> por <a href="https://sketchfab.com/harrisondorn" target="_blank" rel="noopener">Harri3D</a>, otimizado para o jogo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
 
 <script src="../js/data.js"></script>
 <script src="../js/fx.js"></script>
 <script src="js/protect.js?v=75"></script>
-<script type="module" src="js/game.js?v=78"></script>
+<script type="module" src="js/game.js?v=79"></script>
 </body>
 </html>

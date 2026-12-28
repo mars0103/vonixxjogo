@@ -5,10 +5,11 @@ import { Bench } from './detail.js';
 import { CABIN } from './cabin.js';
 import { imgKey } from './detail.js';
 import { Audio_ } from './audio.js';
-import { LEGAL, LEGAL_NAMES } from './legal.js';
+import { AVISO, REGULAMENTO } from './legal.js?v=2';
 import { startPixel, trackRegistration, clearPixel } from './pixel.js';
 
 const API = 'api/index.php';
+const DATA_NOTE = 'Seus dados são armazenados em ambiente interno da <b>Vonixx</b> e usados para sua participação no jogo. Você pode apagar tudo quando quiser.';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'vx-garagem-v1';
@@ -675,12 +676,12 @@ function profile() {
   modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="prof">${avatar(S.player, true)}<div><h2>${esc(S.player.nick)}</h2><p class="muted">${esc(S.player.name)} · Nível ${level()} · ${S.streak.count} ${S.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</p><div class="pbar"><i style="width:${S.xp % 100}%"></i></div><small class="muted">${S.xp % 100}/100 XP para o nível ${level() + 1}</small></div></div>
     <label class="sw"><input type="checkbox" id="optHearts" ${S.hearts ? 'checked' : ''}><span></span><div><b>Vidas</b><small>Cada erro tira uma. Desligue para jogar sem pressão.</small></div></label>
     <div class="snd"><label class="sw"><input type="checkbox" data-snd="music" ${Audio_.pref.music ? 'checked' : ''}><span></span><div><b>Música</b></div></label><label class="sw"><input type="checkbox" data-snd="sfx" ${Audio_.pref.sfx ? 'checked' : ''}><span></span><div><b>Efeitos</b></div></label></div>
-    <p class="legal">${SYNC.on ? 'Seu cadastro e progresso são enviados à Vonixx.' : 'Seus dados ficam só neste navegador.'} ${legalLinks()}</p><p class="legal">Modelos 3D: “Corvette Stingray” por Harri3D (CC BY 4.0), “2023 McLaren Artura” (CC BY 4.0) “2023 Ferrari 296 GTS” e “2021 Ram 1500 TRX” (CC BY-NC-SA 4.0) por Ddiaz Design, “Lamborghini Temerario” por Anatolian Studios (CC BY 4.0), adaptados para o jogo. Marcas e imagens pertencem aos seus titulares.</p>
-    <button class="btn big danger" data-act="erase"><span>Apagar meus dados</span></button>`);
+    <div class="legal aviso">${AVISO}</div><p class="legal">${legalLinks()}</p><p class="legal">Modelos 3D: “Corvette Stingray” por Harri3D (CC BY 4.0), “2023 McLaren Artura” (CC BY 4.0) “2023 Ferrari 296 GTS” e “2021 Ram 1500 TRX” (CC BY-NC-SA 4.0) por Ddiaz Design, “Lamborghini Temerario” por Anatolian Studios (CC BY 4.0), adaptados para o jogo. Marcas e imagens pertencem aos seus titulares.</p>
+    <button class="btn big danger" data-act="erase"><span>Apagar meus dados</span></button>`, 'legaldoc');
 }
-const legalLinks = () => Object.entries(LEGAL_NAMES).map(([k, n]) => `<button type="button" class="lk" data-legal="${k}">${n}</button>`).join(' · ');
-function legal(k) {
-  modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="doc">${LEGAL[k]}</div><button class="btn big" data-act="closeModal"><span>Fechar</span></button>`, 'wide legaldoc');
+const legalLinks = () => `<a class="lk" href="privacidade.html" target="_blank">Política de Privacidade</a> · <button type="button" class="lk" data-legal="kids">Regulamento para crianças e adolescentes</button>`;
+function legal() {
+  modal(`<button class="x" data-act="closeModal" aria-label="Fechar">×</button><div class="doc">${REGULAMENTO}</div><button class="btn big" data-act="closeModal"><span>Fechar</span></button>`, 'wide legaldoc');
   $('#mbox').scrollTop = 0;
 }
 function askErase() {
@@ -710,7 +711,7 @@ function medals() {
 /* ---------- eventos ---------- */
 document.addEventListener('click', async e => {
   if (e.target.closest('button, .item') && !e.target.closest('.opt, #s-play .item')) Audio_.play('click');
-  const lg = e.target.closest('[data-legal]'); if (lg) { e.preventDefault(); legal(lg.dataset.legal); return; }
+  const lg = e.target.closest('[data-legal]'); if (lg) { e.preventDefault(); legal(); return; }
   const inf = e.target.closest('[data-info]'); if (inf) { e.stopPropagation(); sheet(inf.dataset.info); return; }
   const cb = e.target.closest('[data-car]'); if (cb) { openCar(cb.dataset.car); return; }
   const card = e.target.closest('[data-card]'); if (card) { const i = +card.dataset.card; select(i, true); phaseSheet(i); return; }
@@ -782,7 +783,7 @@ document.addEventListener('wheel', e => {
   })();
   try { C = await loadContent(); } catch (e) { el.remove(); document.body.insertAdjacentHTML('beforeend', '<p class="fatal">Não foi possível carregar o conteúdo do jogo.</p>'); return; }
   if (!C.offline) { /* ha servidor: o jogo manda acessos, tempo e progresso para o painel da Vonixx */
-    SYNC.on = true; const lg = $('#dataNote'); if (lg) lg.innerHTML = 'Seu cadastro e progresso são enviados à <b>Vonixx</b> para identificar você, o ranking e as estatísticas do jogo. Você pode apagar tudo quando quiser.';
+    SYNC.on = true; const lg = $('#dataNote'); if (lg) lg.innerHTML = DATA_NOTE;
     sync();
   }
   P = Object.fromEntries(C.products.map(p => [p.id, p]));

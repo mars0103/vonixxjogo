@@ -344,3 +344,4 @@ form label.ck input{width:18px;height:18px;margin:0;flex:none}
 .btn.danger{background:#c81e1e;color:#fff}.btn.big.danger{margin-top:14px}
 .tabs button.erase{margin-left:8px;background:#c81e1e;color:#fff}
 .snd{display:flex;gap:24px}.snd .sw{margin:4px 0}
+.mbox .aviso p{margin:6px 0}.mbox .aviso a{color:#fff;overflow-wrap:anywhere}a.lk{pointer-events:auto}
